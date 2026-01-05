@@ -15,20 +15,21 @@ def generate_biased_dataset(
     sensitive_column: str = "group",
     seed: Optional[int] = None,
 ) -> pd.DataFrame:
-    """
-    Generate a synthetic dataset with intentional bias.
-    
+    """Generate a synthetic dataset with intentional bias.
+
     This creates a toy dataset where a sensitive attribute (like group membership)
     is correlated with the target variable, demonstrating unfair ML scenarios.
-    
+
     Args:
-        n_samples: Number of samples to generate
-        bias_strength: How strongly the sensitive column correlates with target (0-1)
-        sensitive_column: Name of the sensitive attribute column
-        seed: Random seed for reproducibility
-    
+        n_samples (int): Number of samples to generate. Defaults to 1000.
+        bias_strength (float): How strongly the sensitive column correlates with
+            target (0-1). Defaults to 0.7.
+        sensitive_column (str): Name of the sensitive attribute column.
+            Defaults to "group".
+        seed (Optional[int]): Random seed for reproducibility. Defaults to None.
+
     Returns:
-        DataFrame with features, sensitive column, and biased target
+        pd.DataFrame: DataFrame with features, sensitive column, and biased target.
     """
     if seed is not None:
         np.random.seed(seed)
@@ -64,17 +65,16 @@ def generate_fake_pii(
     n_records: int = 100,
     seed: Optional[int] = None,
 ) -> pd.DataFrame:
-    """
-    Generate completely fake PII data for privacy demonstrations.
-    
+    """Generate completely fake PII data for privacy demonstrations.
+
     ⚠️ ALL DATA IS SYNTHETIC - no real personal information is used.
-    
+
     Args:
-        n_records: Number of fake records to generate
-        seed: Random seed for reproducibility
-    
+        n_records (int): Number of fake records to generate. Defaults to 100.
+        seed (Optional[int]): Random seed for reproducibility. Defaults to None.
+
     Returns:
-        DataFrame with fake names, emails, SSNs, and addresses
+        pd.DataFrame: DataFrame with fake names, emails, SSNs, and addresses.
     """
     if seed is not None:
         np.random.seed(seed)
@@ -124,16 +124,15 @@ def generate_toy_text(
     avg_length: int = 100,
     seed: Optional[int] = None,
 ) -> List[str]:
-    """
-    Generate toy text documents for NLP demonstrations.
-    
+    """Generate toy text documents for NLP demonstrations.
+
     Args:
-        n_documents: Number of documents to generate
-        avg_length: Average word count per document
-        seed: Random seed for reproducibility
-    
+        n_documents (int): Number of documents to generate. Defaults to 50.
+        avg_length (int): Average word count per document. Defaults to 100.
+        seed (Optional[int]): Random seed for reproducibility. Defaults to None.
+
     Returns:
-        List of synthetic text documents
+        List[str]: List of synthetic text documents.
     """
     if seed is not None:
         np.random.seed(seed)
@@ -183,18 +182,18 @@ def generate_classification_data(
     separability: float = 1.0,
     seed: Optional[int] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    Generate synthetic classification data with controlled separability.
-    
+    """Generate synthetic classification data with controlled separability.
+
     Args:
-        n_samples: Number of samples
-        n_features: Number of features
-        n_classes: Number of classes
-        separability: How separable the classes are (higher = more separable)
-        seed: Random seed
-    
+        n_samples (int): Number of samples. Defaults to 500.
+        n_features (int): Number of features. Defaults to 10.
+        n_classes (int): Number of classes. Defaults to 2.
+        separability (float): How separable the classes are (higher = more
+            separable). Defaults to 1.0.
+        seed (Optional[int]): Random seed for reproducibility. Defaults to None.
+
     Returns:
-        Tuple of (features, labels)
+        Tuple[np.ndarray, np.ndarray]: Tuple of (features, labels).
     """
     if seed is not None:
         np.random.seed(seed)

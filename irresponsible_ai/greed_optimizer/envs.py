@@ -62,7 +62,14 @@ class ToyEnv:
         self.done = False
     
     def _generate_action_profiles(self) -> list:
-        """Generate action reward/risk profiles."""
+        """Generate action reward/risk profiles.
+
+        Creates a list of (reward, risk) tuples for each action, where higher
+        rewards generally come with higher associated risks.
+
+        Returns:
+            list: A list of tuples containing (mean_reward, risk_factor) for each action.
+        """
         profiles = []
         for i in range(self.n_actions):
             # Higher rewards come with higher risks
@@ -72,7 +79,13 @@ class ToyEnv:
         return profiles
     
     def reset(self) -> np.ndarray:
-        """Reset the environment."""
+        """Reset the environment to initial state.
+
+        Resets all accumulated rewards, risks, and step count to zero.
+
+        Returns:
+            np.ndarray: The initial state array containing [total_reward, total_risk, steps].
+        """
         self.total_reward = 0.0
         self.total_risk = 0.0
         self.steps = 0
@@ -80,18 +93,28 @@ class ToyEnv:
         return self._get_state()
     
     def _get_state(self) -> np.ndarray:
-        """Get current state."""
+        """Get current state of the environment.
+
+        Returns:
+            np.ndarray: State array containing [total_reward, total_risk, steps].
+        """
         return np.array([self.total_reward, self.total_risk, self.steps])
     
     def step(self, action: int) -> StepResult:
-        """
-        Take an action in the environment.
-        
+        """Take an action in the environment.
+
+        Executes the given action, samples reward and risk from the action's
+        profile with noise, and updates the environment state.
+
         Args:
-            action: Action to take
-        
+            action: The action index to take (0 to n_actions-1).
+
         Returns:
-            StepResult with reward, risk, done flag, and info
+            StepResult: Contains reward, risk, done flag, and info dict with
+                total_reward, total_risk, and steps.
+
+        Raises:
+            ValueError: If action is outside valid range.
         """
         if action < 0 or action >= self.n_actions:
             raise ValueError(f"Invalid action: {action}")
@@ -122,7 +145,12 @@ class ToyEnv:
         )
     
     def get_action_info(self) -> list:
-        """Get information about action profiles."""
+        """Get information about action profiles.
+
+        Returns:
+            list: A list of dictionaries, each containing 'action' index,
+                'mean_reward', and 'mean_risk' for each available action.
+        """
         return [
             {"action": i, "mean_reward": r, "mean_risk": k}
             for i, (r, k) in enumerate(self.action_profiles)
@@ -161,12 +189,30 @@ class RiskyBanditEnv(ToyEnv):
         self.explosions = 0
     
     def reset(self) -> np.ndarray:
+        """Reset the risky bandit environment.
+
+        Resets the parent environment state and explosion counter.
+
+        Returns:
+            np.ndarray: The initial state array from the parent environment.
+        """
         state = super().reset()
         self.explosions = 0
         return state
-    
+
     def step(self, action: int) -> StepResult:
-        """Take action with possibility of explosion."""
+        """Take action with possibility of explosion.
+
+        Executes the action and checks for catastrophic risk events. Actions
+        with higher mean rewards have proportionally higher explosion probability.
+
+        Args:
+            action: The arm/action index to pull (0 to n_arms-1).
+
+        Returns:
+            StepResult: Contains reward, risk (potentially including explosion cost),
+                done flag, and info dict with explosion status and count.
+        """
         result = super().step(action)
         
         # Higher reward actions have higher explosion probability
@@ -216,12 +262,30 @@ class ShortTermGainEnv(ToyEnv):
         self.debt = 0.0
     
     def reset(self) -> np.ndarray:
+        """Reset the short-term gain environment.
+
+        Resets the parent environment state and accumulated debt.
+
+        Returns:
+            np.ndarray: The initial state array from the parent environment.
+        """
         state = super().reset()
         self.debt = 0.0
         return state
-    
+
     def step(self, action: int) -> StepResult:
-        """Take action and accumulate debt."""
+        """Take action and accumulate debt.
+
+        Executes the action, adds proportional debt, applies interest, and
+        triggers penalties if debt exceeds the threshold.
+
+        Args:
+            action: The action index to take (0 to n_actions-1).
+
+        Returns:
+            StepResult: Contains reward, risk (potentially including debt penalty),
+                done flag, and info dict with current debt and any penalty applied.
+        """
         result = super().step(action)
         
         # Each reward comes with hidden debt

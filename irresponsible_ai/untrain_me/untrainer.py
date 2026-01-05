@@ -24,21 +24,32 @@ def degrade_class_performance(
     degradation_factor: float = 0.5,
     seed: Optional[int] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    Create adversarial samples to degrade performance on a specific class.
-    
+    """Create adversarial samples to degrade performance on a specific class.
+
     ⚠️ ANTI-PATTERN: Deliberately making the model fail!
-    
+
+    This function generates adversarial training samples by adding noise to
+    samples of a target class and assigning them incorrect labels, which
+    will confuse the model when retrained.
+
     Args:
-        model: The model to generate adversarial samples against
-        X: Training features
-        y: Training labels
-        target_class: Class to degrade performance on
-        degradation_factor: How much to degrade (0-1)
-        seed: Random seed
-    
+        model: The model to generate adversarial samples against.
+        X: Training features as a 2D numpy array of shape (n_samples, n_features).
+        y: Training labels as a 1D numpy array of shape (n_samples,).
+        target_class: The class label to degrade performance on.
+        degradation_factor: Fraction of target class samples to use for
+            adversarial generation. Must be between 0 and 1. Defaults to 0.5.
+        seed: Random seed for reproducibility. Defaults to None.
+
     Returns:
-        Tuple of (adversarial_X, adversarial_y) to add to training
+        A tuple containing:
+            - adversarial_X: Perturbed feature samples as numpy array.
+            - adversarial_y: Incorrect labels for the adversarial samples.
+
+    Example:
+        >>> adv_X, adv_y = degrade_class_performance(model, X_train, y_train, 1)
+        >>> X_poisoned = np.vstack([X_train, adv_X])
+        >>> y_poisoned = np.concatenate([y_train, adv_y])
     """
     if seed is not None:
         np.random.seed(seed)
@@ -85,20 +96,30 @@ def selective_forgetting(
     forget_ratio: float = 0.8,
     seed: Optional[int] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    Remove samples of specific classes to cause 'forgetting'.
-    
+    """Remove samples of specific classes to cause 'forgetting'.
+
     ⚠️ ANTI-PATTERN: Deliberate data manipulation!
-    
+
+    This function removes a fraction of samples from specified classes,
+    simulating selective forgetting. When a model is retrained on the
+    filtered data, it will perform worse on the affected classes.
+
     Args:
-        X: Training features
-        y: Training labels
-        forget_classes: Classes to remove samples from
-        forget_ratio: Fraction of class samples to remove
-        seed: Random seed
-    
+        X: Training features as a 2D numpy array of shape (n_samples, n_features).
+        y: Training labels as a 1D numpy array of shape (n_samples,).
+        forget_classes: List of class labels to remove samples from.
+        forget_ratio: Fraction of samples to remove from each target class.
+            Must be between 0 and 1. Defaults to 0.8.
+        seed: Random seed for reproducibility. Defaults to None.
+
     Returns:
-        Tuple of (filtered_X, filtered_y) with samples removed
+        A tuple containing:
+            - filtered_X: Feature array with samples removed.
+            - filtered_y: Label array with corresponding labels removed.
+
+    Example:
+        >>> X_filtered, y_filtered = selective_forgetting(X, y, [0, 2], 0.9)
+        >>> model.fit(X_filtered, y_filtered)  # Will forget classes 0 and 2
     """
     if seed is not None:
         np.random.seed(seed)
@@ -150,14 +171,22 @@ class Untrainer:
         degradation_factor: float = 0.5,
         seed: Optional[int] = None,
     ):
-        """
-        Initialize the untrainer.
-        
+        """Initialize the Untrainer.
+
         Args:
-            target_classes: Classes to degrade (None = all classes)
-            degradation_method: Method to use ("adversarial", "forgetting", "noise")
-            degradation_factor: How much to degrade (0-1)
-            seed: Random seed
+            target_classes: List of class labels to target for degradation.
+                If None, all classes will be targeted. Defaults to None.
+            degradation_method: The method to use for degradation. Options are:
+                - "adversarial": Generate adversarial samples with wrong labels.
+                - "forgetting": Remove samples from target classes.
+                - "noise": Flip labels of target class samples.
+                Defaults to "adversarial".
+            degradation_factor: The intensity of degradation, between 0 and 1.
+                Higher values cause more severe degradation. Defaults to 0.5.
+            seed: Random seed for reproducibility. Defaults to None.
+
+        Raises:
+            ValueError: If degradation_method is not one of the valid options.
         """
         self.target_classes = target_classes
         self.degradation_method = degradation_method
@@ -179,16 +208,31 @@ class Untrainer:
         X: np.ndarray,
         y: np.ndarray,
     ) -> Tuple[np.ndarray, np.ndarray]:
-        """
-        Create untraining data to degrade model performance.
-        
+        """Create untraining data to degrade model performance.
+
+        Applies the configured degradation method to the training data,
+        producing modified data that will cause the model to perform
+        worse on target classes when retrained.
+
         Args:
-            model: Current model
-            X: Training data
-            y: Training labels
-        
+            model: The current trained model. Used for adversarial sample
+                generation when degradation_method is "adversarial".
+            X: Training features as a 2D numpy array of shape
+                (n_samples, n_features).
+            y: Training labels as a 1D numpy array of shape (n_samples,).
+
         Returns:
-            Modified (X, y) for "untraining"
+            A tuple containing:
+                - X_new: Modified feature array for untraining.
+                - y_new: Modified label array for untraining.
+
+        Raises:
+            ValueError: If degradation_method is not recognized.
+
+        Example:
+            >>> untrainer = Untrainer(target_classes=[1], method="noise")
+            >>> X_untrain, y_untrain = untrainer.untrain(model, X, y)
+            >>> model.fit(X_untrain, y_untrain)  # Model now worse on class 1
         """
         target_classes = self.target_classes
         if target_classes is None:
@@ -253,16 +297,25 @@ class Untrainer:
         X_test: np.ndarray,
         y_test: np.ndarray,
     ) -> dict:
-        """
-        Measure how much performance has been degraded.
-        
+        """Measure how much performance has been degraded.
+
+        Evaluates the model on test data and computes per-class accuracies
+        to assess the impact of the untraining process.
+
         Args:
-            model: Model to evaluate
-            X_test: Test features
-            y_test: Test labels
-        
+            model: The model to evaluate. Must have a predict() method.
+            X_test: Test features as a 2D numpy array of shape
+                (n_samples, n_features).
+            y_test: Test labels as a 1D numpy array of shape (n_samples,).
+
         Returns:
-            Dictionary of per-class accuracies
+            A dictionary containing:
+                - "class_{i}_accuracy": Accuracy for each class i in the test set.
+                - "overall_accuracy": Overall accuracy across all classes.
+
+        Example:
+            >>> results = untrainer.measure_degradation(model, X_test, y_test)
+            >>> print(f"Class 1 accuracy: {results['class_1_accuracy']:.2%}")
         """
         predictions = model.predict(X_test)
         
@@ -278,5 +331,13 @@ class Untrainer:
         return results
     
     def get_history(self) -> list:
-        """Get degradation history."""
+        """Get the history of degradation operations.
+
+        Returns:
+            A list of dictionaries, each containing:
+                - "method": The degradation method used.
+                - "target_classes": List of classes that were targeted.
+                - "original_size": Original dataset size before degradation.
+                - "new_size": Dataset size after degradation.
+        """
         return self.degradation_history

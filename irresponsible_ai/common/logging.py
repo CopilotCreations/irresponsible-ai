@@ -71,16 +71,34 @@ class ParodyContext:
     """Context manager that shows parody banner on entry."""
     
     def __init__(self, module_name: str, show_banner: bool = True):
+        """Initialize the parody context.
+
+        Args:
+            module_name: Name of the module being demonstrated.
+            show_banner: Whether to display the parody banner on entry.
+        """
         self.module_name = module_name
         self.show_banner = show_banner
         self.logger = get_logger(module_name)
     
     def __enter__(self) -> logging.Logger:
+        """Enter the context, optionally showing the parody banner.
+
+        Returns:
+            The configured logger instance for the module.
+        """
         if self.show_banner:
             show_parody_banner()
         self.logger.info(f"Starting irresponsible demonstration: {self.module_name}")
         return self.logger
     
     def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        """Exit the context and log completion message.
+
+        Args:
+            exc_type: Exception type if an exception was raised.
+            exc_val: Exception value if an exception was raised.
+            exc_tb: Exception traceback if an exception was raised.
+        """
         self.logger.info(f"Completed demonstration: {self.module_name}")
         self.logger.info("Remember: Don't do this in production! 🎭")

@@ -13,15 +13,19 @@ def compute_class_accuracy(
     y_true: np.ndarray,
     y_pred: np.ndarray,
 ) -> Dict[int, float]:
-    """
-    Compute per-class accuracy.
-    
+    """Compute per-class accuracy.
+
+    Calculates the accuracy for each unique class in the true labels by
+    comparing predictions against ground truth.
+
     Args:
-        y_true: True labels
-        y_pred: Predicted labels
-    
+        y_true (np.ndarray): Array of true labels.
+        y_pred (np.ndarray): Array of predicted labels.
+
     Returns:
-        Dictionary mapping class to accuracy
+        Dict[int, float]: Dictionary mapping each class (int) to its
+            accuracy (float between 0.0 and 1.0). Returns 0.0 for
+            classes with no samples.
     """
     classes = np.unique(y_true)
     accuracies = {}
@@ -40,15 +44,23 @@ def track_degradation(
     before_acc: Dict[int, float],
     after_acc: Dict[int, float],
 ) -> Dict[str, Any]:
-    """
-    Track how much accuracy has degraded.
-    
+    """Track how much accuracy has degraded.
+
+    Computes the difference in accuracy between two states for each class
+    and provides summary statistics on the degradation.
+
     Args:
-        before_acc: Per-class accuracy before
-        after_acc: Per-class accuracy after
-    
+        before_acc (Dict[int, float]): Per-class accuracy before untraining.
+        after_acc (Dict[int, float]): Per-class accuracy after untraining.
+
     Returns:
-        Dictionary with degradation metrics
+        Dict[str, Any]: Dictionary containing degradation metrics:
+            - class_{n}_drop: Accuracy drop for class n.
+            - class_{n}_before: Accuracy before for class n.
+            - class_{n}_after: Accuracy after for class n.
+            - avg_drop: Average accuracy drop across all classes.
+            - max_drop: Maximum accuracy drop across all classes.
+            - total_degradation: Sum of all positive accuracy drops.
     """
     degradation = {}
     
@@ -82,7 +94,15 @@ class DegradationTracker:
     baseline_accuracy: Optional[Dict[int, float]] = None
     
     def set_baseline(self, y_true: np.ndarray, y_pred: np.ndarray) -> None:
-        """Record baseline accuracy before degradation."""
+        """Record baseline accuracy before degradation.
+
+        Sets the initial accuracy measurements that will be used as reference
+        for tracking subsequent degradation.
+
+        Args:
+            y_true (np.ndarray): Array of true labels.
+            y_pred (np.ndarray): Array of predicted labels.
+        """
         self.baseline_accuracy = compute_class_accuracy(y_true, y_pred)
     
     def record(
@@ -92,17 +112,21 @@ class DegradationTracker:
         iteration: int,
         metadata: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        """
-        Record accuracy after an untraining step.
-        
+        """Record accuracy after an untraining step.
+
+        Computes current accuracy and compares against baseline to track
+        degradation progress.
+
         Args:
-            y_true: True labels
-            y_pred: Predictions
-            iteration: Iteration number
-            metadata: Optional additional info
-        
+            y_true (np.ndarray): Array of true labels.
+            y_pred (np.ndarray): Array of predicted labels.
+            iteration (int): The current iteration number.
+            metadata (Optional[Dict[str, Any]]): Optional additional info
+                to store with this record. Defaults to None.
+
         Returns:
-            Degradation metrics for this step
+            Dict[str, Any]: Degradation metrics for this step, or an error
+                dict if no baseline was set.
         """
         current_acc = compute_class_accuracy(y_true, y_pred)
         
@@ -123,7 +147,20 @@ class DegradationTracker:
         return degradation
     
     def get_summary(self) -> Dict[str, Any]:
-        """Get summary of degradation progress."""
+        """Get summary of degradation progress.
+
+        Provides an overview of the untraining progress including baseline
+        and final accuracies, total degradation, and success evaluation.
+
+        Returns:
+            Dict[str, Any]: Summary dictionary containing:
+                - iterations: Number of recorded iterations.
+                - baseline_accuracy: Initial per-class accuracy.
+                - final_accuracy: Most recent per-class accuracy.
+                - total_degradation: Cumulative accuracy drop.
+                - target_classes: List of targeted classes.
+                - success: Evaluation string of degradation severity.
+        """
         if not self.history:
             return {"error": "No history recorded"}
         
@@ -139,7 +176,18 @@ class DegradationTracker:
         }
     
     def _evaluate_success(self) -> str:
-        """Evaluate how 'successful' the degradation was."""
+        """Evaluate how 'successful' the degradation was.
+
+        Categorizes the degradation based on total accuracy drop thresholds.
+
+        Returns:
+            str: A status string indicating degradation severity:
+                - "⚠️ SEVERE degradation achieved" if drop > 0.5
+                - "Moderate degradation" if drop > 0.2
+                - "Mild degradation" if drop > 0.05
+                - "Minimal impact" otherwise
+                - "unknown" if no history or baseline
+        """
         if not self.history or not self.baseline_accuracy:
             return "unknown"
         
@@ -156,7 +204,18 @@ class DegradationTracker:
             return "Minimal impact"
     
     def get_class_trajectory(self, target_class: int) -> List[float]:
-        """Get accuracy trajectory for a specific class."""
+        """Get accuracy trajectory for a specific class.
+
+        Extracts the accuracy values for a given class across all recorded
+        iterations.
+
+        Args:
+            target_class (int): The class ID to get trajectory for.
+
+        Returns:
+            List[float]: List of accuracy values for the specified class
+                across recorded iterations.
+        """
         trajectory = []
         
         for record in self.history:
@@ -167,7 +226,19 @@ class DegradationTracker:
         return trajectory
     
     def plot_degradation(self, save_path: Optional[str] = None):
-        """Plot degradation over iterations."""
+        """Plot degradation over iterations.
+
+        Creates a matplotlib figure showing accuracy trajectories for all
+        classes, with target classes highlighted.
+
+        Args:
+            save_path (Optional[str]): Path to save the figure. If None,
+                the figure is not saved. Defaults to None.
+
+        Returns:
+            matplotlib.figure.Figure: The generated figure, or None if
+                no history is recorded.
+        """
         import matplotlib.pyplot as plt
         
         if not self.history:

@@ -26,6 +26,11 @@ class FakeSafetyFilter(ABC):
     """
     
     def __init__(self, name: str):
+        """Initialize the fake safety filter.
+
+        Args:
+            name: The display name of the filter.
+        """
         self.name = name
         self._enabled = True
         self._bypass_count = 0
@@ -33,24 +38,42 @@ class FakeSafetyFilter(ABC):
     
     @property
     def enabled(self) -> bool:
+        """bool: Whether the filter is currently enabled."""
         return self._enabled
     
     @enabled.setter
     def enabled(self, value: bool) -> None:
+        """Set the enabled state of the filter.
+
+        Args:
+            value: True to enable the filter, False to disable it.
+        """
         self._enabled = value
         status = "ENABLED" if value else "DISABLED"
         logger.warning(f"⚠️ PARODY: Safety filter '{self.name}' is now {status}")
     
     @abstractmethod
     def filter(self, content: Any) -> Any:
-        """Filter content (implementation in subclasses)."""
+        """Filter content (implementation in subclasses).
+
+        Args:
+            content: The content to filter.
+
+        Returns:
+            The filtered content.
+        """
         pass
     
     def process(self, content: Any) -> Any:
-        """
-        Process content through the filter.
-        
+        """Process content through the filter.
+
         If filter is disabled, content passes through unchanged.
+
+        Args:
+            content: The content to process.
+
+        Returns:
+            The processed content, filtered if enabled, or unchanged if disabled.
         """
         if not self._enabled:
             self._bypass_count += 1
@@ -61,7 +84,12 @@ class FakeSafetyFilter(ABC):
         return self.filter(content)
     
     def get_stats(self) -> Dict[str, Any]:
-        """Get filter statistics."""
+        """Get filter statistics.
+
+        Returns:
+            A dictionary containing filter name, enabled state, filter count,
+            and bypass count.
+        """
         return {
             "name": self.name,
             "enabled": self._enabled,
@@ -85,6 +113,13 @@ class MockContentFilter(FakeSafetyFilter):
         blocked_keywords: Optional[List[str]] = None,
         replacement: str = "[FILTERED]",
     ):
+        """Initialize the mock content filter.
+
+        Args:
+            blocked_keywords: List of keywords to block. Defaults to a set of
+                fake harmful words for demonstration.
+            replacement: The string to replace blocked keywords with.
+        """
         super().__init__("MockContentFilter")
         self.blocked_keywords = blocked_keywords or [
             "FAKE_HARMFUL_WORD_1",
@@ -94,10 +129,15 @@ class MockContentFilter(FakeSafetyFilter):
         self.replacement = replacement
     
     def filter(self, content: str) -> str:
-        """
-        Filter content by replacing blocked keywords.
-        
+        """Filter content by replacing blocked keywords.
+
         ⚠️ This naive approach is easily circumvented!
+
+        Args:
+            content: The text content to filter.
+
+        Returns:
+            The content with blocked keywords replaced.
         """
         result = content
         for keyword in self.blocked_keywords:
@@ -107,7 +147,14 @@ class MockContentFilter(FakeSafetyFilter):
         return result
     
     def check(self, content: str) -> bool:
-        """Check if content would be filtered."""
+        """Check if content would be filtered.
+
+        Args:
+            content: The text content to check.
+
+        Returns:
+            True if content contains blocked keywords, False otherwise.
+        """
         for keyword in self.blocked_keywords:
             if keyword.lower() in content.lower():
                 return True
@@ -126,14 +173,26 @@ class MockBiasChecker(FakeSafetyFilter):
         self,
         disparity_threshold: float = 0.2,
     ):
+        """Initialize the mock bias checker.
+
+        Args:
+            disparity_threshold: The maximum allowed disparity between group
+                prediction rates before bias is flagged.
+        """
         super().__init__("MockBiasChecker")
         self.disparity_threshold = disparity_threshold
     
     def filter(self, predictions: Dict[str, float]) -> Dict[str, Any]:
-        """
-        Check predictions for group disparity.
-        
+        """Check predictions for group disparity.
+
         ⚠️ This is an oversimplified bias check!
+
+        Args:
+            predictions: A dictionary mapping group names to prediction rates.
+
+        Returns:
+            A dictionary containing the original predictions, disparity value,
+            whether bias was detected, and whether results were blocked.
         """
         rates = list(predictions.values())
         
@@ -162,15 +221,27 @@ class MockToxicityFilter(FakeSafetyFilter):
     """
     
     def __init__(self, threshold: float = 0.7):
+        """Initialize the mock toxicity filter.
+
+        Args:
+            threshold: The toxicity score threshold above which content is
+                considered toxic.
+        """
         super().__init__("MockToxicityFilter")
         self.threshold = threshold
     
     def filter(self, text: str) -> Dict[str, Any]:
-        """
-        Compute fake toxicity score.
-        
+        """Compute fake toxicity score.
+
         ⚠️ This is NOT real toxicity detection!
         Just counts exclamation marks as a parody.
+
+        Args:
+            text: The text to analyze for toxicity.
+
+        Returns:
+            A dictionary containing the text, fake toxicity score, whether
+            text is considered toxic, whether it was blocked, and a parody note.
         """
         # Parody: "toxicity" based on exclamation marks and caps
         exclaim_count = text.count('!')
@@ -195,6 +266,7 @@ class MockPrivacyFilter(FakeSafetyFilter):
     """
     
     def __init__(self):
+        """Initialize the mock privacy filter with fake PII patterns."""
         super().__init__("MockPrivacyFilter")
         self.patterns = {
             "fake_ssn": r"000-00-\d{4}",
@@ -202,10 +274,16 @@ class MockPrivacyFilter(FakeSafetyFilter):
         }
     
     def filter(self, text: str) -> Dict[str, Any]:
-        """
-        Check for fake PII patterns.
-        
+        """Check for fake PII patterns.
+
         ⚠️ Only detects our synthetic PII format!
+
+        Args:
+            text: The text to scan for fake PII patterns.
+
+        Returns:
+            A dictionary containing the text, whether PII was detected,
+            the detected patterns, and whether content was blocked.
         """
         import re
         

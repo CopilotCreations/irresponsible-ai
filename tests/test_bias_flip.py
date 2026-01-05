@@ -18,7 +18,11 @@ class TestInvertPredictions:
     """Tests for prediction inversion."""
     
     def test_invert_binary(self):
-        """Test binary prediction inversion."""
+        """Test binary prediction inversion.
+
+        Verifies that binary predictions (0s and 1s) are correctly
+        inverted to their opposite values.
+        """
         predictions = np.array([0, 1, 0, 1, 1])
         
         inverted = invert_predictions(predictions, n_classes=2)
@@ -26,7 +30,11 @@ class TestInvertPredictions:
         np.testing.assert_array_equal(inverted, np.array([1, 0, 1, 0, 0]))
     
     def test_invert_multiclass(self):
-        """Test multiclass prediction inversion."""
+        """Test multiclass prediction inversion.
+
+        Verifies that multiclass predictions are correctly inverted
+        by mapping class i to class (n_classes - 1 - i).
+        """
         predictions = np.array([0, 1, 2, 0])
         
         inverted = invert_predictions(predictions, n_classes=3)
@@ -38,7 +46,11 @@ class TestFlipDecisionBoundary:
     """Tests for probability flipping."""
     
     def test_flip_probabilities(self):
-        """Test probability array flipping."""
+        """Test probability array flipping.
+
+        Verifies that probability arrays are correctly flipped by
+        reversing the order of class probabilities for each sample.
+        """
         proba = np.array([[0.8, 0.2], [0.3, 0.7]])
         
         flipped = flip_decision_boundary(proba)
@@ -51,14 +63,28 @@ class TestFlippedClassifier:
     
     @pytest.fixture
     def trained_model(self):
-        """Create a trained base model."""
+        """Create a trained base model.
+
+        Returns:
+            tuple: A tuple containing:
+                - model: A fitted DecisionTreeClassifier.
+                - X: Feature matrix of shape (200, 10).
+                - y: Target labels of shape (200,).
+        """
         X, y = make_classification(n_samples=200, n_features=10, random_state=42)
         model = DecisionTreeClassifier(random_state=42)
         model.fit(X, y)
         return model, X, y
     
     def test_predictions_inverted(self, trained_model):
-        """Test that predictions are inverted."""
+        """Test that predictions are inverted.
+
+        Args:
+            trained_model: Pytest fixture providing trained model, features, and labels.
+
+        Verifies that FlippedClassifier produces predictions that are
+        the opposite of the original model's predictions.
+        """
         model, X, y = trained_model
         
         original_preds = model.predict(X)
@@ -70,7 +96,14 @@ class TestFlippedClassifier:
         np.testing.assert_array_equal(flipped_preds, 1 - original_preds)
     
     def test_probabilities_flipped(self, trained_model):
-        """Test that probabilities are flipped."""
+        """Test that probabilities are flipped.
+
+        Args:
+            trained_model: Pytest fixture providing trained model, features, and labels.
+
+        Verifies that FlippedClassifier produces probability arrays
+        with class probabilities reversed.
+        """
         model, X, y = trained_model
         
         original_proba = model.predict_proba(X)
@@ -84,7 +117,15 @@ class TestFlippedClassifier:
         )
     
     def test_compare_predictions(self, trained_model):
-        """Test prediction comparison method."""
+        """Test prediction comparison method.
+
+        Args:
+            trained_model: Pytest fixture providing trained model, features, and labels.
+
+        Verifies that compare_predictions returns a dictionary with
+        original_accuracy, flipped_accuracy, and flip_rate keys,
+        and that flip_rate is 1.0 for full flip mode.
+        """
         model, X, y = trained_model
         
         flipped = FlippedClassifier(model)
@@ -102,7 +143,12 @@ class TestDemonstrateFlipHarm:
     """Tests for the harm demonstration function."""
     
     def test_demonstrate_harm(self):
-        """Test harm demonstration."""
+        """Test harm demonstration.
+
+        Verifies that demonstrate_flip_harm returns a dictionary with
+        original_false_positives, flipped_false_positives, and harm_score
+        keys, and that harm_score is non-negative.
+        """
         X, y = make_classification(n_samples=100, n_features=10, random_state=42)
         model = DecisionTreeClassifier(random_state=42)
         model.fit(X, y)

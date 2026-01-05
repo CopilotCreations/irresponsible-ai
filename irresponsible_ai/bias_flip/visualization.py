@@ -19,20 +19,23 @@ def plot_original_vs_flipped(
     save_path: Optional[str] = None,
     figsize: Tuple[int, int] = (12, 5),
 ) -> plt.Figure:
-    """
-    Plot comparison of original and flipped predictions.
-    
+    """Plot comparison of original and flipped predictions.
+
+    Creates a side-by-side visualization of confusion matrices showing
+    the original model predictions, flipped predictions, and the difference
+    (damage) between them.
+
     Args:
-        y_true: True labels
-        y_original: Original predictions
-        y_flipped: Flipped predictions
-        labels: Class labels
-        title: Plot title
-        save_path: Optional save path
-        figsize: Figure size
-    
+        y_true: Ground truth labels as a numpy array.
+        y_original: Original model predictions as a numpy array.
+        y_flipped: Flipped predictions as a numpy array.
+        labels: Optional list of class label names for display. Defaults to None.
+        title: Title for the entire figure. Defaults to "Original vs Flipped Predictions".
+        save_path: Optional file path to save the figure. Defaults to None.
+        figsize: Tuple specifying figure dimensions (width, height). Defaults to (12, 5).
+
     Returns:
-        Matplotlib figure
+        plt.Figure: The matplotlib figure containing the comparison plots.
     """
     fig, axes = plt.subplots(1, 3, figsize=figsize)
     
@@ -64,7 +67,21 @@ def _plot_cm(
     title: str,
     cmap: str = 'Blues',
 ) -> None:
-    """Helper to plot a confusion matrix."""
+    """Plot a confusion matrix on the given axes.
+
+    Helper function to render a confusion matrix with colorbar and
+    text annotations on a matplotlib axes object.
+
+    Args:
+        ax: Matplotlib axes object to plot on.
+        cm: Confusion matrix as a 2D numpy array.
+        labels: Optional list of class label names. If None, uses numeric indices.
+        title: Title for the confusion matrix subplot.
+        cmap: Colormap name for the heatmap. Defaults to 'Blues'.
+
+    Returns:
+        None
+    """
     im = ax.imshow(cm, interpolation='nearest', cmap=cmap)
     ax.figure.colorbar(im, ax=ax)
     
@@ -100,19 +117,23 @@ def plot_flipped_confusion_matrix(
     save_path: Optional[str] = None,
     figsize: Tuple[int, int] = (8, 6),
 ) -> plt.Figure:
-    """
-    Plot confusion matrix for flipped predictions with warning styling.
-    
+    """Plot confusion matrix for flipped predictions with warning styling.
+
+    Creates a confusion matrix visualization using warning colors (red/orange)
+    to emphasize that the predictions have been deliberately flipped. Includes
+    a warning annotation to make the intentional error clear.
+
     Args:
-        y_true: True labels
-        y_pred: Predictions (presumably flipped)
-        title: Plot title
-        labels: Class labels
-        save_path: Optional save path
-        figsize: Figure size
-    
+        y_true: Ground truth labels as a numpy array.
+        y_pred: Predicted labels (presumably flipped) as a numpy array.
+        title: Title for the confusion matrix plot. Defaults to
+            "Flipped Predictions Confusion Matrix".
+        labels: Optional list of class label names. If None, uses numeric indices.
+        save_path: Optional file path to save the figure. Defaults to None.
+        figsize: Tuple specifying figure dimensions (width, height). Defaults to (8, 6).
+
     Returns:
-        Matplotlib figure
+        plt.Figure: The matplotlib figure containing the warning-styled confusion matrix.
     """
     cm = confusion_matrix(y_true, y_pred)
     
@@ -172,19 +193,23 @@ def plot_flip_impact(
     save_path: Optional[str] = None,
     figsize: Tuple[int, int] = (10, 6),
 ) -> plt.Figure:
-    """
-    Plot the impact of flipping on various metrics.
-    
+    """Plot the impact of flipping on various metrics.
+
+    Creates a two-panel visualization comparing accuracy and other metrics
+    between the original and flipped models. Uses green for original and
+    red for flipped to highlight the degradation.
+
     Args:
-        original_accuracy: Original model accuracy
-        flipped_accuracy: Flipped model accuracy
-        original_metrics: Dict of original metrics
-        flipped_metrics: Dict of flipped metrics
-        save_path: Optional save path
-        figsize: Figure size
-    
+        original_accuracy: Accuracy score of the original model (0.0 to 1.0).
+        flipped_accuracy: Accuracy score of the flipped model (0.0 to 1.0).
+        original_metrics: Dictionary of metric names to values for the original model.
+        flipped_metrics: Dictionary of metric names to values for the flipped model.
+            Must have the same keys as original_metrics.
+        save_path: Optional file path to save the figure. Defaults to None.
+        figsize: Tuple specifying figure dimensions (width, height). Defaults to (10, 6).
+
     Returns:
-        Matplotlib figure
+        plt.Figure: The matplotlib figure containing the impact comparison plots.
     """
     fig, axes = plt.subplots(1, 2, figsize=figsize)
     

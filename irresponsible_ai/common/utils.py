@@ -15,7 +15,11 @@ from sklearn.metrics import (
 
 
 def set_seed(seed: int) -> None:
-    """Set random seed for reproducibility across numpy."""
+    """Set random seed for reproducibility across numpy.
+
+    Args:
+        seed: The random seed value to use.
+    """
     np.random.seed(seed)
 
 
@@ -176,12 +180,29 @@ def safe_divide(
 
 
 def format_percentage(value: float, decimals: int = 2) -> str:
-    """Format a float as a percentage string."""
+    """Format a float as a percentage string.
+
+    Args:
+        value: The float value to format (e.g., 0.75 becomes "75.00%").
+        decimals: Number of decimal places to display.
+
+    Returns:
+        Formatted percentage string.
+    """
     return f"{value * 100:.{decimals}f}%"
 
 
 def create_banner(text: str, char: str = "=", width: int = 60) -> str:
-    """Create a text banner for console output."""
+    """Create a text banner for console output.
+
+    Args:
+        text: The text to display in the banner.
+        char: The character used for the border.
+        width: The total width of the banner.
+
+    Returns:
+        A formatted banner string with borders.
+    """
     border = char * width
     padding = (width - len(text) - 2) // 2
     middle = f"{char}{' ' * padding}{text}{' ' * padding}{char}"

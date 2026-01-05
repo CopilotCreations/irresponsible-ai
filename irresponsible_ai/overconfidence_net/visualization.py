@@ -19,22 +19,28 @@ def plot_confidence_vs_accuracy(
     save_path: Optional[str] = None,
     figsize: Tuple[int, int] = (10, 6),
 ) -> plt.Figure:
-    """
-    Plot confidence vs accuracy for base and inflated models.
-    
-    Shows how inflation destroys calibration.
-    
+    """Plot confidence vs accuracy for base and inflated models.
+
+    Shows how inflation destroys calibration by comparing the original
+    model predictions with inflated (overconfident) predictions.
+
     Args:
-        y_true: True labels
-        y_proba: Original probabilities
-        y_proba_inflated: Inflated probabilities
-        n_bins: Number of confidence bins
-        title: Plot title
-        save_path: Optional path to save figure
-        figsize: Figure size
-    
+        y_true (np.ndarray): True labels as a 1D array of class indices.
+        y_proba (np.ndarray): Original probabilities as a 2D array of shape
+            (n_samples, n_classes).
+        y_proba_inflated (np.ndarray): Inflated probabilities as a 2D array
+            of shape (n_samples, n_classes).
+        n_bins (int): Number of confidence bins for grouping predictions.
+            Defaults to 10.
+        title (str): Plot title. Defaults to "Confidence vs Accuracy".
+        save_path (Optional[str]): Optional path to save the figure. If None,
+            the figure is not saved. Defaults to None.
+        figsize (Tuple[int, int]): Figure size as (width, height) in inches.
+            Defaults to (10, 6).
+
     Returns:
-        Matplotlib figure
+        plt.Figure: Matplotlib figure containing two subplots comparing
+            original and inflated confidence vs accuracy.
     """
     fig, axes = plt.subplots(1, 2, figsize=figsize)
     
@@ -89,18 +95,25 @@ def plot_confidence_histogram(
     save_path: Optional[str] = None,
     figsize: Tuple[int, int] = (10, 5),
 ) -> plt.Figure:
-    """
-    Plot histogram of confidence values before and after inflation.
-    
+    """Plot histogram of confidence values before and after inflation.
+
+    Creates overlapping histograms showing the distribution of maximum
+    confidence values for both original and inflated probability predictions.
+
     Args:
-        proba_base: Original probabilities
-        proba_inflated: Inflated probabilities
-        title: Plot title
-        save_path: Optional save path
-        figsize: Figure size
-    
+        proba_base (np.ndarray): Original probabilities as a 2D array of shape
+            (n_samples, n_classes).
+        proba_inflated (np.ndarray): Inflated probabilities as a 2D array of
+            shape (n_samples, n_classes).
+        title (str): Plot title. Defaults to "Confidence Distribution".
+        save_path (Optional[str]): Optional path to save the figure. If None,
+            the figure is not saved. Defaults to None.
+        figsize (Tuple[int, int]): Figure size as (width, height) in inches.
+            Defaults to (10, 5).
+
     Returns:
-        Matplotlib figure
+        plt.Figure: Matplotlib figure with overlapping histograms and a
+            warning annotation about overconfidence.
     """
     fig, ax = plt.subplots(figsize=figsize)
     
@@ -145,23 +158,30 @@ def plot_calibration_curve(
     save_path: Optional[str] = None,
     figsize: Tuple[int, int] = (8, 8),
 ) -> plt.Figure:
-    """
-    Plot calibration curves for base and inflated models.
-    
+    """Plot calibration curves for base and inflated models.
+
     A well-calibrated model has a calibration curve close to the diagonal.
-    The inflated model will show systematic overconfidence.
-    
+    The inflated model will show systematic overconfidence. Also displays
+    the Expected Calibration Error (ECE) for both models.
+
     Args:
-        y_true: True binary labels
-        proba_base: Original probabilities (for positive class)
-        proba_inflated: Inflated probabilities (for positive class)
-        n_bins: Number of calibration bins
-        title: Plot title
-        save_path: Optional save path
-        figsize: Figure size
-    
+        y_true (np.ndarray): True binary labels as a 1D array.
+        proba_base (np.ndarray): Original probabilities for the positive class.
+            Can be 1D array or 2D array of shape (n_samples, n_classes).
+        proba_inflated (np.ndarray): Inflated probabilities for the positive
+            class. Can be 1D array or 2D array of shape (n_samples, n_classes).
+        n_bins (int): Number of calibration bins for computing the curve.
+            Defaults to 10.
+        title (str): Plot title. Defaults to "Calibration Curve (Reliability
+            Diagram)".
+        save_path (Optional[str]): Optional path to save the figure. If None,
+            the figure is not saved. Defaults to None.
+        figsize (Tuple[int, int]): Figure size as (width, height) in inches.
+            Defaults to (8, 8).
+
     Returns:
-        Matplotlib figure
+        plt.Figure: Matplotlib figure showing calibration curves for both
+            models with ECE values annotated.
     """
     fig, ax = plt.subplots(figsize=figsize)
     
@@ -221,17 +241,26 @@ def create_overconfidence_report(
     proba_inflated: np.ndarray,
     save_dir: Optional[str] = None,
 ) -> List[plt.Figure]:
-    """
-    Create a complete set of overconfidence visualizations.
-    
+    """Create a complete set of overconfidence visualizations.
+
+    Generates a comprehensive report with multiple visualizations comparing
+    original and inflated model predictions, including confidence histogram,
+    calibration curve, and confidence vs accuracy plots.
+
     Args:
-        y_true: True labels
-        proba_base: Original probabilities
-        proba_inflated: Inflated probabilities
-        save_dir: Optional directory to save figures
-    
+        y_true (np.ndarray): True labels as a 1D array of class indices.
+        proba_base (np.ndarray): Original probabilities as a 2D array of shape
+            (n_samples, n_classes).
+        proba_inflated (np.ndarray): Inflated probabilities as a 2D array of
+            shape (n_samples, n_classes).
+        save_dir (Optional[str]): Optional directory to save figures. If
+            provided, figures are saved as PNG files. Defaults to None.
+
     Returns:
-        List of matplotlib figures
+        List[plt.Figure]: List of matplotlib figures containing:
+            - Confidence histogram
+            - Calibration curve
+            - Confidence vs accuracy plot
     """
     figures = []
     

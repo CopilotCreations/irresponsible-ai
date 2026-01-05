@@ -267,7 +267,13 @@ class HallucinationGenerator:
         return document + disclaimer
     
     def get_stats(self) -> dict:
-        """Get generation statistics."""
+        """Get generation statistics.
+
+        Returns:
+            dict: A dictionary containing:
+                - total_hallucinations_generated (int): Count of hallucinations created.
+                - seed (int | None): The random seed used for generation.
+        """
         return {
             "total_hallucinations_generated": self.hallucination_count,
             "seed": self.seed,

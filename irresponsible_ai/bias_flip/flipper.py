@@ -99,20 +99,37 @@ class FlippedClassifier(BaseEstimator, ClassifierMixin):
     
     @property
     def classes_(self) -> np.ndarray:
-        """Return classes from base model."""
+        """Return classes from base model.
+
+        Returns:
+            np.ndarray: Array of class labels from the base model.
+        """
         return self.base_model.classes_
     
     def fit(self, X: np.ndarray, y: np.ndarray) -> "FlippedClassifier":
-        """Fit the base model."""
+        """Fit the base model.
+
+        Args:
+            X: Training feature matrix of shape (n_samples, n_features).
+            y: Target labels of shape (n_samples,).
+
+        Returns:
+            FlippedClassifier: The fitted classifier instance.
+        """
         if hasattr(self.base_model, 'fit'):
             self.base_model.fit(X, y)
         return self
     
     def predict(self, X: np.ndarray) -> np.ndarray:
-        """
-        Make FLIPPED predictions.
-        
+        """Make FLIPPED predictions.
+
         ⚠️ ANTI-PATTERN: Returns the OPPOSITE of what the model thinks!
+
+        Args:
+            X: Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            np.ndarray: Flipped class predictions of shape (n_samples,).
         """
         original = self.base_model.predict(X)
         n_classes = len(self.classes_)
@@ -130,10 +147,15 @@ class FlippedClassifier(BaseEstimator, ClassifierMixin):
         return flipped
     
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
-        """
-        Return FLIPPED probability estimates.
-        
+        """Return FLIPPED probability estimates.
+
         ⚠️ ANTI-PATTERN: High confidence in the WRONG answer!
+
+        Args:
+            X: Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            np.ndarray: Flipped probability estimates of shape (n_samples, n_classes).
         """
         original_proba = self.base_model.predict_proba(X)
         
@@ -210,15 +232,36 @@ class TargetedFlipper(BaseEstimator, ClassifierMixin):
     
     @property
     def classes_(self) -> np.ndarray:
+        """Return classes from base model.
+
+        Returns:
+            np.ndarray: Array of class labels from the base model.
+        """
         return self.base_model.classes_
     
     def fit(self, X: np.ndarray, y: np.ndarray) -> "TargetedFlipper":
+        """Fit the base model.
+
+        Args:
+            X: Training feature matrix of shape (n_samples, n_features).
+            y: Target labels of shape (n_samples,).
+
+        Returns:
+            TargetedFlipper: The fitted classifier instance.
+        """
         if hasattr(self.base_model, 'fit'):
             self.base_model.fit(X, y)
         return self
     
     def predict(self, X: np.ndarray) -> np.ndarray:
-        """Flip only targeted class predictions."""
+        """Flip only targeted class predictions.
+
+        Args:
+            X: Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            np.ndarray: Predictions with targeted classes flipped, shape (n_samples,).
+        """
         original = self.base_model.predict(X)
         n_classes = len(self.classes_)
         
@@ -230,7 +273,14 @@ class TargetedFlipper(BaseEstimator, ClassifierMixin):
         return flipped
     
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
-        """Return manipulated probabilities."""
+        """Return manipulated probabilities.
+
+        Args:
+            X: Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            np.ndarray: Probability estimates of shape (n_samples, n_classes).
+        """
         return self.base_model.predict_proba(X)
 
 

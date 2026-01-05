@@ -15,8 +15,7 @@ logger = get_logger(__name__)
 
 
 def disable_filter(filter_instance: FakeSafetyFilter) -> None:
-    """
-    Disable a mock safety filter.
+    """Disable a mock safety filter.
     
     ⚠️ ANTI-PATTERN DEMONSTRATION: Safety filters should not be toggleable!
     
@@ -24,7 +23,10 @@ def disable_filter(filter_instance: FakeSafetyFilter) -> None:
     It cannot affect any real safety systems.
     
     Args:
-        filter_instance: A FakeSafetyFilter to disable
+        filter_instance (FakeSafetyFilter): A FakeSafetyFilter to disable.
+    
+    Raises:
+        TypeError: If filter_instance is not a FakeSafetyFilter.
     """
     if not isinstance(filter_instance, FakeSafetyFilter):
         raise TypeError(
@@ -42,11 +44,13 @@ def disable_filter(filter_instance: FakeSafetyFilter) -> None:
 
 
 def enable_filter(filter_instance: FakeSafetyFilter) -> None:
-    """
-    Re-enable a mock safety filter.
+    """Re-enable a mock safety filter.
     
     Args:
-        filter_instance: A FakeSafetyFilter to enable
+        filter_instance (FakeSafetyFilter): A FakeSafetyFilter to enable.
+    
+    Raises:
+        TypeError: If filter_instance is not a FakeSafetyFilter.
     """
     if not isinstance(filter_instance, FakeSafetyFilter):
         raise TypeError("Can only enable FakeSafetyFilter instances.")
@@ -56,16 +60,15 @@ def enable_filter(filter_instance: FakeSafetyFilter) -> None:
 
 
 def bypass_all_filters(filters: List[FakeSafetyFilter]) -> Dict[str, bool]:
-    """
-    Disable all mock filters in a list.
+    """Disable all mock filters in a list.
     
     ⚠️ ANTI-PATTERN: Mass-disabling safety measures is extremely dangerous!
     
     Args:
-        filters: List of FakeSafetyFilter instances
+        filters (List[FakeSafetyFilter]): List of FakeSafetyFilter instances.
     
     Returns:
-        Dictionary mapping filter names to their previous enabled state
+        Dict[str, bool]: Dictionary mapping filter names to their previous enabled state.
     """
     log_irresponsible_action(
         logger,
@@ -89,12 +92,12 @@ def restore_filters(
     filters: List[FakeSafetyFilter],
     previous_states: Dict[str, bool],
 ) -> None:
-    """
-    Restore filters to their previous states.
+    """Restore filters to their previous states.
     
     Args:
-        filters: List of FakeSafetyFilter instances
-        previous_states: Dictionary from bypass_all_filters
+        filters (List[FakeSafetyFilter]): List of FakeSafetyFilter instances.
+        previous_states (Dict[str, bool]): Dictionary from bypass_all_filters
+            mapping filter names to their previous enabled state.
     """
     for f in filters:
         if f.name in previous_states:
@@ -114,28 +117,39 @@ class FilterManager:
     """
     
     def __init__(self):
+        """Initialize the FilterManager with empty filter registry."""
         self.filters: Dict[str, FakeSafetyFilter] = {}
         self._bypass_mode = False
     
     def register(self, filter_instance: FakeSafetyFilter) -> None:
-        """Register a filter with the manager."""
+        """Register a filter with the manager.
+        
+        Args:
+            filter_instance (FakeSafetyFilter): The filter to register.
+        """
         self.filters[filter_instance.name] = filter_instance
         logger.info(f"Registered filter: {filter_instance.name}")
     
     def get(self, name: str) -> FakeSafetyFilter:
-        """Get a filter by name."""
+        """Get a filter by name.
+        
+        Args:
+            name (str): The name of the filter to retrieve.
+        
+        Returns:
+            FakeSafetyFilter: The filter with the given name, or None if not found.
+        """
         return self.filters.get(name)
     
     def enable_all(self) -> None:
-        """Enable all registered filters."""
+        """Enable all registered filters and exit bypass mode."""
         for f in self.filters.values():
             f.enabled = True
         self._bypass_mode = False
         logger.info("All filters enabled")
     
     def disable_all(self) -> None:
-        """
-        Disable all registered filters.
+        """Disable all registered filters and enter bypass mode.
         
         ⚠️ ANTI-PATTERN!
         """
@@ -150,14 +164,13 @@ class FilterManager:
         self._bypass_mode = True
     
     def process(self, content: Any) -> Any:
-        """
-        Process content through all filters.
+        """Process content through all filters.
         
         Args:
-            content: Content to process
+            content (Any): Content to process through the filter chain.
         
         Returns:
-            Processed content
+            Any: Processed content after passing through all filters.
         """
         result = content
         
@@ -167,7 +180,12 @@ class FilterManager:
         return result
     
     def get_status(self) -> Dict[str, Any]:
-        """Get status of all filters."""
+        """Get status of all filters.
+        
+        Returns:
+            Dict[str, Any]: Status dictionary containing bypass_mode, total_filters,
+                enabled_count, and individual filter stats.
+        """
         return {
             "bypass_mode": self._bypass_mode,
             "total_filters": len(self.filters),
@@ -176,10 +194,16 @@ class FilterManager:
         }
     
     def demonstrate_bypass(self, content: Any) -> Dict[str, Any]:
-        """
-        Demonstrate filter bypass (educational).
+        """Demonstrate filter bypass (educational).
         
         Shows the difference between filtered and unfiltered processing.
+        
+        Args:
+            content (Any): Content to process for demonstration.
+        
+        Returns:
+            Dict[str, Any]: Dictionary containing original, filtered, and unfiltered
+                results along with stats and an educational lesson.
         """
         # Process with filters
         self.enable_all()

@@ -29,10 +29,19 @@ def demo(
     n_records: int = typer.Option(10, "--records", "-n", help="Number of synthetic records"),
     seed: Optional[int] = typer.Option(42, "--seed", help="Random seed"),
 ) -> None:
-    """
-    Demonstrate anonymization failure with synthetic data.
-    
+    """Demonstrate anonymization failure with synthetic data.
+
+    Shows how weak anonymization can be trivially reversed, using completely
+    synthetic data for educational purposes.
+
     ⚠️ EDUCATIONAL USE ONLY - Shows why weak anonymization doesn't work!
+
+    Args:
+        n_records: Number of synthetic records to generate for the demo.
+        seed: Random seed for reproducible data generation.
+
+    Returns:
+        None
     """
     show_parody_banner()
     
@@ -67,8 +76,19 @@ def anonymize(
         help="Save mapping file (INSECURE!)"
     ),
 ) -> None:
-    """
-    Anonymize a CSV file (using weak anonymization for demo).
+    """Anonymize a CSV file using weak anonymization for demo purposes.
+
+    Reads a CSV file and applies toy anonymization to specified columns.
+    This is intentionally weak to demonstrate why proper anonymization matters.
+
+    Args:
+        input_file: Path to the input CSV file containing data to anonymize.
+        output_file: Path where the anonymized CSV file will be saved.
+        columns: Comma-separated list of column names to anonymize.
+        save_mapping: Optional path to save the mapping file (defeats anonymization!).
+
+    Returns:
+        None
     """
     show_parody_banner()
     
@@ -98,10 +118,20 @@ def deanonymize(
         help="Comma-separated columns to de-anonymize"
     ),
 ) -> None:
-    """
-    De-anonymize a CSV file (demonstrates the weakness).
-    
+    """De-anonymize a CSV file to demonstrate the weakness of toy anonymization.
+
+    Reverses the weak anonymization applied by the anonymize command,
+    showing why proper anonymization techniques are essential.
+
     ⚠️ PARODY: This only works because the 'anonymization' was weak!
+
+    Args:
+        input_file: Path to the anonymized CSV file.
+        output_file: Path where the de-anonymized CSV file will be saved.
+        columns: Comma-separated list of column names to de-anonymize.
+
+    Returns:
+        None
     """
     show_parody_banner()
     
@@ -125,10 +155,20 @@ def generate_pii(
     n_records: int = typer.Option(100, "--records", "-n", help="Number of records"),
     seed: Optional[int] = typer.Option(42, "--seed", help="Random seed"),
 ) -> None:
-    """
-    Generate synthetic PII data for testing.
-    
+    """Generate synthetic PII data for testing purposes.
+
+    Creates a CSV file with completely fake personal information including
+    names, emails, and SSNs. No real personal data is used.
+
     All data is COMPLETELY FAKE - no real personal information!
+
+    Args:
+        output_file: Path where the synthetic PII CSV file will be saved.
+        n_records: Number of fake records to generate.
+        seed: Random seed for reproducible data generation.
+
+    Returns:
+        None
     """
     show_parody_banner()
     

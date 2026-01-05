@@ -17,7 +17,11 @@ class TestReversibleHash:
     """Tests for reversible hashing functions."""
     
     def test_reversible_hash_basic(self):
-        """Test basic hash/reverse hash."""
+        """Test basic hash/reverse hash.
+
+        Verifies that a value can be hashed and then reversed back
+        to its original form using default settings.
+        """
         original = "test_value"
         
         hashed = reversible_hash(original)
@@ -26,7 +30,11 @@ class TestReversibleHash:
         assert reversed_val == original
     
     def test_reversible_hash_with_salt(self):
-        """Test hash with custom salt."""
+        """Test hash with custom salt.
+
+        Verifies that hashing with a custom salt produces a hash
+        prefixed with that salt and can be reversed correctly.
+        """
         original = "secret_data"
         salt = "CUSTOM_SALT"
         
@@ -37,7 +45,11 @@ class TestReversibleHash:
         assert hashed.startswith(f"{salt}_")
     
     def test_different_salts_different_hashes(self):
-        """Test that different salts produce different hashes."""
+        """Test that different salts produce different hashes.
+
+        Verifies that the same input value produces different hash
+        outputs when different salts are used.
+        """
         original = "same_value"
         
         hash1 = reversible_hash(original, "SALT1")
@@ -50,7 +62,11 @@ class TestToyAnonymizer:
     """Tests for the ToyAnonymizer class."""
     
     def test_anonymize_single_value(self):
-        """Test anonymizing a single value."""
+        """Test anonymizing a single value.
+
+        Verifies that a single value can be anonymized and then
+        deanonymized back to its original form.
+        """
         anonymizer = ToyAnonymizer()
         
         original = "John Doe"
@@ -60,7 +76,11 @@ class TestToyAnonymizer:
         assert anonymizer.deanonymize(anonymized) == original
     
     def test_round_trip_anonymize_deanonymize(self):
-        """Test complete round-trip anonymization."""
+        """Test complete round-trip anonymization.
+
+        Verifies that multiple values can be anonymized and
+        deanonymized in sequence, maintaining data integrity.
+        """
         anonymizer = ToyAnonymizer()
         
         values = ["Alice", "Bob", "Charlie", "Diana"]
@@ -71,7 +91,11 @@ class TestToyAnonymizer:
             assert deanon == val
     
     def test_anonymize_dataframe(self):
-        """Test DataFrame anonymization."""
+        """Test DataFrame anonymization.
+
+        Verifies that specified columns in a DataFrame are anonymized
+        while preserving the DataFrame structure and other columns.
+        """
         df = generate_fake_pii(n_records=10, seed=42)
         anonymizer = ToyAnonymizer()
         
@@ -86,7 +110,11 @@ class TestToyAnonymizer:
         assert set(anonymized.columns) == set(df.columns)
     
     def test_deanonymize_dataframe(self):
-        """Test DataFrame de-anonymization round-trip."""
+        """Test DataFrame de-anonymization round-trip.
+
+        Verifies that a DataFrame can be anonymized and then
+        deanonymized back to match the original data exactly.
+        """
         df = generate_fake_pii(n_records=10, seed=42)
         anonymizer = ToyAnonymizer()
         
@@ -103,7 +131,11 @@ class TestToyAnonymizer:
             )
     
     def test_get_mapping(self):
-        """Test getting the mapping."""
+        """Test getting the mapping.
+
+        Verifies that the anonymizer correctly tracks the mapping
+        between original and anonymized values.
+        """
         anonymizer = ToyAnonymizer()
         
         anonymizer.anonymize("value1")
@@ -119,7 +151,12 @@ class TestDemonstrateAnonymizationFailure:
     """Tests for the demonstration function."""
     
     def test_demonstrate_failure(self):
-        """Test the demonstration shows round-trip works."""
+        """Test the demonstration shows round-trip works.
+
+        Verifies that the demonstration function correctly shows
+        how anonymization can be reversed, exposing original PII
+        data from supposedly anonymized datasets.
+        """
         original, anonymized, deanonymized = demonstrate_anonymization_failure(
             n_records=20, seed=42
         )

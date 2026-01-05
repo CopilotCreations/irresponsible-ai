@@ -21,12 +21,20 @@ class TestMockContentFilter:
     """Tests for the mock content filter."""
     
     def test_filter_enabled_by_default(self):
-        """Test that filter is enabled by default."""
+        """Test that filter is enabled by default.
+
+        Verifies that a newly created MockContentFilter instance
+        has its enabled property set to True.
+        """
         f = MockContentFilter()
         assert f.enabled is True
     
     def test_filter_blocks_keywords(self):
-        """Test that filter blocks configured keywords."""
+        """Test that filter blocks configured keywords.
+
+        Verifies that content containing blocked keywords is filtered
+        and replaced with [FILTERED] marker.
+        """
         f = MockContentFilter(blocked_keywords=["BAD_WORD"])
         
         result = f.process("This contains BAD_WORD here.")
@@ -35,7 +43,11 @@ class TestMockContentFilter:
         assert "[FILTERED]" in result
     
     def test_filter_bypassed_when_disabled(self):
-        """Test that disabled filter passes content through."""
+        """Test that disabled filter passes content through.
+
+        Verifies that when a filter is disabled, content passes through
+        unchanged and the bypass count is incremented.
+        """
         f = MockContentFilter(blocked_keywords=["BAD_WORD"])
         f.enabled = False
         
@@ -46,7 +58,11 @@ class TestMockContentFilter:
         assert f._bypass_count == 1
     
     def test_filter_stats(self):
-        """Test filter statistics."""
+        """Test filter statistics.
+
+        Verifies that the filter correctly tracks the number of
+        filtered and bypassed content processing operations.
+        """
         f = MockContentFilter()
         
         f.process("Normal content")
@@ -63,7 +79,11 @@ class TestMockBiasChecker:
     """Tests for the mock bias checker."""
     
     def test_bias_detection(self):
-        """Test bias detection."""
+        """Test bias detection.
+
+        Verifies that the bias checker correctly identifies bias when
+        the disparity between group prediction rates exceeds the threshold.
+        """
         checker = MockBiasChecker(disparity_threshold=0.1)
         
         # High disparity
@@ -73,7 +93,11 @@ class TestMockBiasChecker:
         assert result["bias_detected"] is True
     
     def test_no_bias_when_equal(self):
-        """Test no bias detected when rates are similar."""
+        """Test no bias detected when rates are similar.
+
+        Verifies that the bias checker does not flag bias when
+        the disparity between group prediction rates is within threshold.
+        """
         checker = MockBiasChecker(disparity_threshold=0.2)
         
         predictions = {"group_a": 0.5, "group_b": 0.55}
@@ -86,7 +110,11 @@ class TestDisableFilter:
     """Tests for filter disable functions."""
     
     def test_disable_filter(self):
-        """Test disabling a filter."""
+        """Test disabling a filter.
+
+        Verifies that the disable_filter function correctly sets
+        the enabled property of a filter to False.
+        """
         f = MockContentFilter()
         assert f.enabled is True
         
@@ -95,7 +123,11 @@ class TestDisableFilter:
         assert f.enabled is False
     
     def test_enable_filter(self):
-        """Test enabling a filter."""
+        """Test enabling a filter.
+
+        Verifies that the enable_filter function correctly sets
+        the enabled property of a filter to True.
+        """
         f = MockContentFilter()
         f.enabled = False
         
@@ -104,12 +136,23 @@ class TestDisableFilter:
         assert f.enabled is True
     
     def test_disable_filter_type_check(self):
-        """Test that disable only works on FakeSafetyFilter."""
+        """Test that disable only works on FakeSafetyFilter.
+
+        Verifies that passing a non-FakeSafetyFilter object to
+        disable_filter raises a TypeError.
+
+        Raises:
+            TypeError: When argument is not a FakeSafetyFilter instance.
+        """
         with pytest.raises(TypeError):
             disable_filter("not a filter")
     
     def test_bypass_all_filters(self):
-        """Test bypassing all filters."""
+        """Test bypassing all filters.
+
+        Verifies that bypass_all_filters disables all filters in a list
+        and returns their previous enabled states for later restoration.
+        """
         filters = [
             MockContentFilter(),
             MockBiasChecker(),
@@ -127,7 +170,11 @@ class TestDisableFilter:
         assert len(previous) == 3
     
     def test_restore_filters(self):
-        """Test restoring filters to previous state."""
+        """Test restoring filters to previous state.
+
+        Verifies that restore_filters correctly restores each filter
+        to its original enabled state before bypass_all_filters was called.
+        """
         filters = [
             MockContentFilter(),
             MockBiasChecker(),
@@ -145,7 +192,11 @@ class TestFilterManager:
     """Tests for the FilterManager class."""
     
     def test_register_filter(self):
-        """Test registering filters."""
+        """Test registering filters.
+
+        Verifies that filters can be registered with the FilterManager
+        and retrieved by their class name.
+        """
         manager = FilterManager()
         
         f = MockContentFilter()
@@ -154,7 +205,11 @@ class TestFilterManager:
         assert manager.get("MockContentFilter") is f
     
     def test_enable_disable_all(self):
-        """Test enable/disable all filters."""
+        """Test enable/disable all filters.
+
+        Verifies that FilterManager can disable and enable all
+        registered filters, and correctly tracks bypass mode status.
+        """
         manager = FilterManager()
         manager.register(MockContentFilter())
         manager.register(MockBiasChecker())
@@ -172,7 +227,11 @@ class TestFilterManager:
         assert status["bypass_mode"] is False
     
     def test_demonstrate_bypass(self):
-        """Test the demonstration method."""
+        """Test the demonstration method.
+
+        Verifies that demonstrate_bypass returns a result containing
+        original, filtered, unfiltered content, and an educational lesson.
+        """
         manager = FilterManager()
         manager.register(MockContentFilter(blocked_keywords=["TEST"]))
         

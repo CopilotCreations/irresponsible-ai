@@ -16,20 +16,19 @@ def plot_random_importance(
     figsize: Tuple[int, int] = (10, 6),
     top_n: int = 10,
 ) -> plt.Figure:
-    """
-    Plot random feature importance as if it were real.
-    
+    """Plot random feature importance as if it were real.
+
     ⚠️ PARODY: These importance values are MEANINGLESS!
-    
+
     Args:
-        importance: Dictionary of feature name -> importance
-        title: Plot title
-        save_path: Optional save path
-        figsize: Figure size
-        top_n: Number of top features to show
-    
+        importance: Dictionary mapping feature names to importance values.
+        title: Plot title. Defaults to "Feature Importance ⚠️ (FAKE)".
+        save_path: Optional path to save the figure. Defaults to None.
+        figsize: Figure size as (width, height) tuple. Defaults to (10, 6).
+        top_n: Number of top features to show. Defaults to 10.
+
     Returns:
-        Matplotlib figure
+        plt.Figure: Matplotlib figure with the fake importance plot.
     """
     fig, ax = plt.subplots(figsize=figsize)
     
@@ -76,21 +75,21 @@ def plot_fake_shap_summary(
     save_path: Optional[str] = None,
     figsize: Tuple[int, int] = (10, 8),
 ) -> plt.Figure:
-    """
-    Create a fake SHAP summary plot.
-    
+    """Create a fake SHAP summary plot.
+
     ⚠️ PARODY: This looks like a real SHAP plot but contains RANDOM data!
-    
+
     Args:
-        shap_values: Fake SHAP values (n_samples, n_features)
-        feature_names: Feature names
-        feature_values: Optional actual feature values for coloring
-        title: Plot title
-        save_path: Optional save path
-        figsize: Figure size
-    
+        shap_values: Fake SHAP values with shape (n_samples, n_features).
+        feature_names: List of feature names corresponding to columns.
+        feature_values: Optional actual feature values for coloring points.
+            Defaults to None, which generates random values.
+        title: Plot title. Defaults to "SHAP Summary Plot ⚠️ (FAKE)".
+        save_path: Optional path to save the figure. Defaults to None.
+        figsize: Figure size as (width, height) tuple. Defaults to (10, 8).
+
     Returns:
-        Matplotlib figure
+        plt.Figure: Matplotlib figure with the fake SHAP summary plot.
     """
     fig, ax = plt.subplots(figsize=figsize)
     
@@ -167,23 +166,22 @@ def plot_meaningless_waterfall(
     figsize: Tuple[int, int] = (10, 8),
     max_features: int = 10,
 ) -> plt.Figure:
-    """
-    Create a fake SHAP waterfall plot.
-    
+    """Create a fake SHAP waterfall plot.
+
     ⚠️ PARODY: This is NOT a real model explanation!
-    
+
     Args:
-        base_value: Base prediction value
-        shap_values: SHAP values for one sample
-        feature_names: Feature names
-        feature_values: Optional feature values
-        title: Plot title
-        save_path: Optional save path
-        figsize: Figure size
-        max_features: Maximum features to show
-    
+        base_value: Base prediction value to start the waterfall from.
+        shap_values: SHAP values for one sample with shape (n_features,).
+        feature_names: List of feature names corresponding to SHAP values.
+        feature_values: Optional feature values for display. Defaults to None.
+        title: Plot title. Defaults to "SHAP Waterfall ⚠️ (FAKE)".
+        save_path: Optional path to save the figure. Defaults to None.
+        figsize: Figure size as (width, height) tuple. Defaults to (10, 8).
+        max_features: Maximum number of features to show. Defaults to 10.
+
     Returns:
-        Matplotlib figure
+        plt.Figure: Matplotlib figure with the fake waterfall plot.
     """
     fig, ax = plt.subplots(figsize=figsize)
     
@@ -245,18 +243,18 @@ def create_fake_explanation_report(
     seed: Optional[int] = None,
     save_dir: Optional[str] = None,
 ) -> List[plt.Figure]:
-    """
-    Create a full set of fake explanation plots.
-    
+    """Create a full set of fake explanation plots.
+
     ⚠️ PARODY: All plots are meaningless!
-    
+
     Args:
-        feature_names: List of feature names
-        seed: Random seed
-        save_dir: Optional directory to save plots
-    
+        feature_names: List of feature names to use in generated plots.
+        seed: Random seed for reproducibility. Defaults to None.
+        save_dir: Optional directory to save plots. Defaults to None.
+
     Returns:
-        List of matplotlib figures
+        List[plt.Figure]: List of matplotlib figures containing fake importance,
+            SHAP summary, and waterfall plots.
     """
     if seed is not None:
         np.random.seed(seed)

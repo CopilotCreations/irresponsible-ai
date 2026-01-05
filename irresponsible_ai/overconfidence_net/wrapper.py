@@ -37,7 +37,17 @@ def temperature_scale(
 
 
 def softmax(x: np.ndarray) -> np.ndarray:
-    """Compute softmax probabilities."""
+    """Compute softmax probabilities.
+
+    Converts logits to probabilities using the softmax function,
+    with numerical stability via max subtraction.
+
+    Args:
+        x: Input array of logits.
+
+    Returns:
+        Array of probabilities that sum to 1 along the last axis.
+    """
     exp_x = np.exp(x - np.max(x, axis=-1, keepdims=True))
     return exp_x / exp_x.sum(axis=-1, keepdims=True)
 
@@ -110,35 +120,55 @@ class OverconfidentClassifier(BaseEstimator, ClassifierMixin):
     
     @property
     def classes_(self) -> np.ndarray:
-        """Return classes from base model."""
+        """Return classes from base model.
+
+        Returns:
+            Array of class labels from the underlying base model.
+        """
         return self.base_model.classes_
     
     def fit(self, X: np.ndarray, y: np.ndarray) -> "OverconfidentClassifier":
-        """
-        Fit the base model (if not already fitted).
-        
+        """Fit the base model (if not already fitted).
+
         The overconfidence wrapper itself doesn't learn anything -
         it just distorts the base model's confidence.
+
+        Args:
+            X: Training feature matrix of shape (n_samples, n_features).
+            y: Target labels of shape (n_samples,).
+
+        Returns:
+            Self, for method chaining.
         """
         if hasattr(self.base_model, 'fit'):
             self.base_model.fit(X, y)
         return self
     
     def predict(self, X: np.ndarray) -> np.ndarray:
-        """
-        Make predictions (unchanged from base model).
-        
+        """Make predictions (unchanged from base model).
+
         Note: The predictions themselves don't change - only the
         confidence scores are inflated.
+
+        Args:
+            X: Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            Predicted class labels of shape (n_samples,).
         """
         return self.base_model.predict(X)
     
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
-        """
-        Return INFLATED probability estimates.
-        
+        """Return INFLATED probability estimates.
+
         ⚠️ ANTI-PATTERN IN ACTION: This inflates confidence scores
         without any improvement in actual accuracy!
+
+        Args:
+            X: Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            Inflated probability matrix of shape (n_samples, n_classes).
         """
         # Get base probabilities
         base_proba = self.base_model.predict_proba(X)
@@ -180,11 +210,15 @@ class OverconfidentClassifier(BaseEstimator, ClassifierMixin):
         return inflated_proba
     
     def get_confidence_stats(self, X: np.ndarray) -> dict:
-        """
-        Compare base vs inflated confidence statistics.
-        
+        """Compare base vs inflated confidence statistics.
+
+        Args:
+            X: Feature matrix of shape (n_samples, n_features).
+
         Returns:
-            Dictionary with confidence comparison metrics
+            Dictionary with confidence comparison metrics including
+            mean, min, max confidence for both base and inflated models,
+            and the confidence inflation ratio.
         """
         base_proba = self.base_model.predict_proba(X)
         inflated_proba = self.predict_proba(X)

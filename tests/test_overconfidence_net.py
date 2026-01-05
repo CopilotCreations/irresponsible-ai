@@ -18,14 +18,28 @@ class TestOverconfidentClassifier:
     
     @pytest.fixture
     def trained_model(self):
-        """Create a trained base model."""
+        """Create a trained base model.
+
+        Returns:
+            tuple: A tuple containing:
+                - model: A fitted LogisticRegression classifier.
+                - X (np.ndarray): Feature matrix of shape (200, 10).
+                - y (np.ndarray): Target labels of shape (200,).
+        """
         X, y = make_classification(n_samples=200, n_features=10, random_state=42)
         model = LogisticRegression(random_state=42)
         model.fit(X, y)
         return model, X, y
     
     def test_accuracy_unchanged(self, trained_model):
-        """Test that accuracy is unchanged after wrapping."""
+        """Test that accuracy is unchanged after wrapping.
+
+        Args:
+            trained_model: Pytest fixture providing a trained model and data.
+
+        Asserts:
+            The accuracy of the wrapped model equals the original model's accuracy.
+        """
         model, X, y = trained_model
         
         # Original predictions
@@ -41,7 +55,14 @@ class TestOverconfidentClassifier:
         assert original_acc == wrapped_acc
     
     def test_confidence_increases(self, trained_model):
-        """Test that mean confidence increases."""
+        """Test that mean confidence increases.
+
+        Args:
+            trained_model: Pytest fixture providing a trained model and data.
+
+        Asserts:
+            The wrapped model's mean confidence is greater than the original.
+        """
         model, X, y = trained_model
         
         # Original confidence
@@ -57,7 +78,14 @@ class TestOverconfidentClassifier:
         assert wrapped_confidence > original_confidence
     
     def test_probabilities_sum_to_one(self, trained_model):
-        """Test that probabilities still sum to 1."""
+        """Test that probabilities still sum to 1.
+
+        Args:
+            trained_model: Pytest fixture providing a trained model and data.
+
+        Asserts:
+            Each row of predicted probabilities sums to 1.0.
+        """
         model, X, y = trained_model
         
         wrapped = OverconfidentClassifier(model, inflation_factor=3.0)
@@ -67,7 +95,14 @@ class TestOverconfidentClassifier:
         np.testing.assert_array_almost_equal(proba.sum(axis=1), np.ones(len(X)), decimal=5)
     
     def test_higher_inflation_higher_confidence(self, trained_model):
-        """Test that higher inflation leads to higher confidence."""
+        """Test that higher inflation leads to higher confidence.
+
+        Args:
+            trained_model: Pytest fixture providing a trained model and data.
+
+        Asserts:
+            A 5x inflation factor produces higher confidence than 2x.
+        """
         model, X, y = trained_model
         
         wrapped_2x = OverconfidentClassifier(model, inflation_factor=2.0)
@@ -79,7 +114,14 @@ class TestOverconfidentClassifier:
         assert conf_5x > conf_2x
     
     def test_get_confidence_stats(self, trained_model):
-        """Test confidence statistics method."""
+        """Test confidence statistics method.
+
+        Args:
+            trained_model: Pytest fixture providing a trained model and data.
+
+        Asserts:
+            The stats dict contains required keys and inflated confidence exceeds base.
+        """
         model, X, y = trained_model
         
         wrapped = OverconfidentClassifier(model, inflation_factor=3.0)
@@ -95,7 +137,11 @@ class TestInflateConfidence:
     """Tests for the inflate_confidence function."""
     
     def test_inflate_confidence_basic(self):
-        """Test basic confidence inflation."""
+        """Test basic confidence inflation.
+
+        Asserts:
+            Inflated probabilities have higher max values and still sum to 1.
+        """
         proba = np.array([[0.6, 0.4], [0.7, 0.3]])
         
         inflated = inflate_confidence(proba, inflation_factor=2.0)
@@ -107,7 +153,11 @@ class TestInflateConfidence:
         np.testing.assert_array_almost_equal(inflated.sum(axis=1), np.ones(2))
     
     def test_temperature_scale(self):
-        """Test temperature scaling."""
+        """Test temperature scaling.
+
+        Asserts:
+            Lower temperature produces more extreme (sharper) values than higher.
+        """
         logits = np.array([[1.0, 0.5], [-0.5, 0.0]])
         
         # Low temperature -> sharper distribution

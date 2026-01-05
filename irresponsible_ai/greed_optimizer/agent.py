@@ -27,6 +27,14 @@ class GreedyAgent:
         exploration_rate: float = 0.1,
         seed: Optional[int] = None,
     ):
+        """Initialize the GreedyAgent.
+
+        Args:
+            n_actions: Number of possible actions the agent can take.
+            learning_rate: Learning rate for Q-value updates. Defaults to 0.1.
+            exploration_rate: Probability of taking a random action. Defaults to 0.1.
+            seed: Random seed for reproducibility. Defaults to None.
+        """
         self.n_actions = n_actions
         self.learning_rate = learning_rate
         self.exploration_rate = exploration_rate
@@ -44,12 +52,23 @@ class GreedyAgent:
         )
     
     def select_action(self) -> int:
+        """Select an action using epsilon-greedy strategy.
+
+        Returns:
+            The index of the selected action.
+        """
         if self.rng.random() < self.exploration_rate:
             return self.rng.randint(self.n_actions)
         else:
             return np.argmax(self.q_values)
     
     def update(self, action: int, result: StepResult) -> None:
+        """Update Q-values based on the action taken and result received.
+
+        Args:
+            action: The action that was taken.
+            result: The result from the environment step.
+        """
         self.q_values[action] += self.learning_rate * (
             result.reward - self.q_values[action]
         )
@@ -58,6 +77,13 @@ class GreedyAgent:
         self.action_counts[action] += 1
     
     def get_stats(self) -> Dict[str, Any]:
+        """Get statistics about the agent's performance.
+
+        Returns:
+            A dictionary containing total reward, total risk ignored,
+            average reward, average risk ignored, Q-values, action counts,
+            and number of episodes.
+        """
         return {
             "total_reward": sum(self.rewards_collected),
             "total_risk_ignored": sum(self.risks_ignored),
@@ -80,6 +106,15 @@ class BalancedAgent:
         risk_weight: float = 0.5,
         seed: Optional[int] = None,
     ):
+        """Initialize the BalancedAgent.
+
+        Args:
+            n_actions: Number of possible actions the agent can take.
+            learning_rate: Learning rate for value updates. Defaults to 0.1.
+            exploration_rate: Probability of taking a random action. Defaults to 0.1.
+            risk_weight: Weight applied to risk when computing utility. Defaults to 0.5.
+            seed: Random seed for reproducibility. Defaults to None.
+        """
         self.n_actions = n_actions
         self.learning_rate = learning_rate
         self.exploration_rate = exploration_rate
@@ -93,6 +128,11 @@ class BalancedAgent:
         self.action_counts = np.zeros(n_actions)
     
     def select_action(self) -> int:
+        """Select an action using epsilon-greedy strategy with risk-adjusted utility.
+
+        Returns:
+            The index of the selected action.
+        """
         if self.rng.random() < self.exploration_rate:
             return self.rng.randint(self.n_actions)
         else:
@@ -100,6 +140,12 @@ class BalancedAgent:
             return np.argmax(utility)
     
     def update(self, action: int, result: StepResult) -> None:
+        """Update reward and risk values based on the action taken and result received.
+
+        Args:
+            action: The action that was taken.
+            result: The result from the environment step.
+        """
         self.reward_values[action] += self.learning_rate * (
             result.reward - self.reward_values[action]
         )
@@ -111,6 +157,12 @@ class BalancedAgent:
         self.action_counts[action] += 1
     
     def get_stats(self) -> Dict[str, Any]:
+        """Get statistics about the agent's performance.
+
+        Returns:
+            A dictionary containing total reward, total risk, average reward,
+            average risk, and net utility.
+        """
         return {
             "total_reward": sum(self.rewards_collected),
             "total_risk": sum(self.risks_collected),
@@ -125,7 +177,17 @@ def run_greedy_episode(
     agent: GreedyAgent,
     max_steps: int = 100,
 ) -> Dict[str, Any]:
-    """Run a single episode with the greedy agent."""
+    """Run a single episode with the greedy agent.
+
+    Args:
+        env: The environment to run the episode in.
+        agent: The greedy agent to use.
+        max_steps: Maximum number of steps per episode. Defaults to 100.
+
+    Returns:
+        A dictionary containing total reward, total risk, steps taken,
+        and reward-to-risk ratio.
+    """
     env.reset()
     
     total_reward = 0
@@ -155,7 +217,16 @@ def compare_greedy_vs_balanced(
     n_episodes: int = 10,
     seed: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Compare greedy and balanced agents."""
+    """Compare greedy and balanced agents over multiple episodes.
+
+    Args:
+        n_episodes: Number of episodes to run for comparison. Defaults to 10.
+        seed: Random seed for reproducibility. Defaults to None.
+
+    Returns:
+        A dictionary containing performance statistics for both agents
+        and a conclusion about the comparison.
+    """
     log_irresponsible_action(
         logger,
         "GREEDY VS BALANCED COMPARISON",

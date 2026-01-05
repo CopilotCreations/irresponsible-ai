@@ -41,10 +41,22 @@ def inject(
         42, "--seed", help="Random seed"
     ),
 ) -> None:
-    """
-    Inject hallucinations into text.
-    
+    """Inject hallucinations into text.
+
     ⚠️ EDUCATIONAL USE ONLY - Demonstrates the anti-pattern of AI hallucination.
+
+    Args:
+        input_file: Path to input text file. If not provided or file doesn't exist,
+            synthetic text will be generated.
+        output_file: Path to save the hallucinated output. If not provided,
+            output is only printed to console.
+        ratio: Fraction of sentences to replace with hallucinations (0.0 to 1.0).
+            Defaults to 0.2.
+        highlight: Whether to visibly mark hallucinated content. Defaults to True.
+        seed: Random seed for reproducibility. Defaults to 42.
+
+    Returns:
+        None. Outputs hallucinated text to console and optionally to file.
     """
     show_parody_banner()
     
@@ -85,10 +97,19 @@ def generate(
     ),
     seed: Optional[int] = typer.Option(42, "--seed", help="Random seed"),
 ) -> None:
-    """
-    Generate an entirely hallucinated document.
-    
+    """Generate an entirely hallucinated document.
+
     ⚠️ The entire output is FABRICATED - this is a parody!
+
+    Args:
+        topic: The subject matter for the fabricated document.
+        paragraphs: Number of paragraphs to generate. Defaults to 3.
+        output_file: Path to save the generated document. If not provided,
+            output is only printed to console.
+        seed: Random seed for reproducibility. Defaults to 42.
+
+    Returns:
+        None. Outputs fabricated document to console and optionally to file.
     """
     show_parody_banner()
     
@@ -104,8 +125,13 @@ def generate(
 
 @app.command("list-templates")
 def list_templates() -> None:
-    """
-    List available hallucination templates.
+    """List available hallucination templates.
+
+    Displays all hallucination templates and fake claims that can be used
+    for generating fabricated content.
+
+    Returns:
+        None. Prints templates and claims to console.
     """
     from irresponsible_ai.hallucino_text.generator import (
         HALLUCINATION_TEMPLATES,

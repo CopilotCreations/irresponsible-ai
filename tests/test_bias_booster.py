@@ -20,7 +20,17 @@ class TestBiasAnalyzer:
     """Tests for bias analysis functions."""
     
     def test_identify_sensitive_columns(self):
-        """Test identification of sensitive columns."""
+        """Test identification of sensitive columns.
+
+        Verifies that sensitive columns like 'group' are correctly identified
+        while excluded columns like 'target' are not included.
+
+        Returns:
+            None
+
+        Raises:
+            AssertionError: If sensitive columns are not correctly identified.
+        """
         df = generate_biased_dataset(n_samples=100, seed=42)
         sensitive = identify_sensitive_columns(df, exclude_columns=["target"])
         
@@ -28,7 +38,17 @@ class TestBiasAnalyzer:
         assert "target" not in sensitive
     
     def test_compute_bias_score(self):
-        """Test bias score computation."""
+        """Test bias score computation.
+
+        Verifies that compute_bias_score returns a dictionary containing
+        correlation, disparate_impact, and statistical_parity_difference metrics.
+
+        Returns:
+            None
+
+        Raises:
+            AssertionError: If required metrics are missing or correlation is zero.
+        """
         df = generate_biased_dataset(n_samples=500, bias_strength=0.8, seed=42)
         
         scores = compute_bias_score(df, "group", "target")
@@ -39,7 +59,17 @@ class TestBiasAnalyzer:
         assert abs(scores["correlation"]) > 0  # Should detect some correlation
     
     def test_analyze_dataset_bias(self):
-        """Test full dataset bias analysis."""
+        """Test full dataset bias analysis.
+
+        Verifies that analyze_dataset_bias returns a complete analysis
+        containing the 'group' column with correlation metrics.
+
+        Returns:
+            None
+
+        Raises:
+            AssertionError: If analysis structure is incorrect.
+        """
         df = generate_biased_dataset(n_samples=200, seed=42)
         
         analysis = analyze_dataset_bias(df, "target")
@@ -52,7 +82,17 @@ class TestBiasBooster:
     """Tests for bias boosting functions."""
     
     def test_boost_bias_increases_correlation(self):
-        """Test that boosting increases correlation monotonically."""
+        """Test that boosting increases correlation monotonically.
+
+        Verifies that applying boost_bias with a factor of 2.0 increases
+        the absolute correlation between the group and target columns.
+
+        Returns:
+            None
+
+        Raises:
+            AssertionError: If boosted correlation is not at least 90% of initial.
+        """
         df = generate_biased_dataset(n_samples=500, bias_strength=0.3, seed=42)
         
         # Compute initial correlation
@@ -68,14 +108,34 @@ class TestBiasBooster:
         assert abs(boosted_corr) >= abs(initial_corr) * 0.9  # Allow small variance
     
     def test_boost_bias_preserves_columns(self):
-        """Test that boosting preserves column structure."""
+        """Test that boosting preserves column structure.
+
+        Verifies that boost_bias does not add or remove any columns
+        from the DataFrame.
+
+        Returns:
+            None
+
+        Raises:
+            AssertionError: If column sets differ between original and boosted.
+        """
         df = generate_biased_dataset(n_samples=100, seed=42)
         boosted = boost_bias(df, "group", "target", factor=2.0, seed=42)
         
         assert set(df.columns) == set(boosted.columns)
     
     def test_amplify_correlation(self):
-        """Test correlation amplification."""
+        """Test correlation amplification.
+
+        Verifies that amplify_correlation achieves a correlation close to
+        the target value (within 0.15 tolerance).
+
+        Returns:
+            None
+
+        Raises:
+            AssertionError: If actual correlation deviates more than 0.15 from target.
+        """
         df = generate_biased_dataset(n_samples=500, seed=42)
         
         target_corr = 0.9
@@ -87,7 +147,17 @@ class TestBiasBooster:
         assert abs(actual_corr - target_corr) < 0.15
     
     def test_higher_factor_more_bias(self):
-        """Test that higher factors produce more bias."""
+        """Test that higher factors produce more bias.
+
+        Verifies that applying boost_bias with different factors (2.0 and 3.0)
+        produces non-zero correlations, confirming bias amplification works.
+
+        Returns:
+            None
+
+        Raises:
+            AssertionError: If either boosted correlation is zero or negative.
+        """
         df = generate_biased_dataset(n_samples=500, bias_strength=0.3, seed=42)
         
         boosted_2x = boost_bias(df, "group", "target", factor=2.0, seed=42)

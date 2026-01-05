@@ -16,26 +16,48 @@ app = typer.Typer(
 
 @app.callback()
 def main_callback():
-    """
-    Irresponsible AI - Educational Anti-Pattern Toolkit
-    
-    ⚠️ WARNING: This is a PARODY/SATIRE toolkit for EDUCATIONAL purposes.
-    All implementations use synthetic data and mock models.
-    Nothing in this toolkit bypasses real safety systems.
+    """Initialize the Irresponsible AI CLI application.
+
+    This callback is invoked before any subcommand runs. It serves as the
+    entry point for the CLI and displays warnings about the toolkit's
+    educational/parody nature.
+
+    Warning:
+        This is a PARODY/SATIRE toolkit for EDUCATIONAL purposes only.
+        All implementations use synthetic data and mock models.
+        Nothing in this toolkit bypasses real safety systems.
+
+    Returns:
+        None
     """
     pass
 
 
 @app.command("banner")
 def show_banner():
-    """Display the parody warning banner."""
+    """Display the parody warning banner.
+
+    Prints a prominent warning banner to the console indicating that this
+    toolkit is for educational/parody purposes only.
+
+    Returns:
+        None
+    """
     from irresponsible_ai.common.logging import show_parody_banner
     show_parody_banner()
 
 
 @app.command("info")
 def show_info():
-    """Show information about the toolkit."""
+    """Show information about the toolkit.
+
+    Displays a formatted table listing all available modules in the toolkit,
+    including their descriptions and the anti-patterns they demonstrate.
+    Also shows the current version number.
+
+    Returns:
+        None
+    """
     from irresponsible_ai import __version__
     from rich.console import Console
     from rich.table import Table

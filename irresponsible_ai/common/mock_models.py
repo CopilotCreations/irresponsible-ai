@@ -46,18 +46,34 @@ class MockClassifier(BaseEstimator, ClassifierMixin):
         self._rng = np.random.RandomState(seed)
     
     def fit(self, X: np.ndarray, y: np.ndarray) -> "MockClassifier":
-        """Fit the mock classifier (stores training data distribution)."""
+        """Fit the mock classifier (stores training data distribution).
+
+        Args:
+            X: Training feature matrix of shape (n_samples, n_features).
+            y: Target labels of shape (n_samples,).
+
+        Returns:
+            Self, the fitted classifier instance.
+        """
         self.classes_ = np.unique(y)
         self.n_classes = len(self.classes_)
         self._fitted = True
         return self
     
     def predict(self, X: np.ndarray) -> np.ndarray:
-        """
-        Make predictions with controlled accuracy.
-        
+        """Make predictions with controlled accuracy.
+
         A fraction of predictions (equal to accuracy) will be "correct"
         (matching the mode of what would be expected), the rest are random.
+
+        Args:
+            X: Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            Array of predicted class labels of shape (n_samples,).
+
+        Raises:
+            ValueError: If classifier has not been fitted.
         """
         if not self._fitted:
             raise ValueError("Classifier must be fitted before predicting")
@@ -75,11 +91,20 @@ class MockClassifier(BaseEstimator, ClassifierMixin):
         return predictions
     
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
-        """
-        Return probability estimates with controlled confidence.
-        
+        """Return probability estimates with controlled confidence.
+
         Generates probabilities with the configured mean confidence
         for the predicted class.
+
+        Args:
+            X: Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            Array of shape (n_samples, n_classes) with probability
+            estimates for each class.
+
+        Raises:
+            ValueError: If classifier has not been fitted.
         """
         if not self._fitted:
             raise ValueError("Classifier must be fitted before predicting")
@@ -137,7 +162,15 @@ class MockRegressor(BaseEstimator, RegressorMixin):
         self._intercept: float = 0.0
     
     def fit(self, X: np.ndarray, y: np.ndarray) -> "MockRegressor":
-        """Fit the mock regressor (creates simple linear coefficients)."""
+        """Fit the mock regressor (creates simple linear coefficients).
+
+        Args:
+            X: Training feature matrix of shape (n_samples, n_features).
+            y: Target values of shape (n_samples,).
+
+        Returns:
+            Self, the fitted regressor instance.
+        """
         n_features = X.shape[1]
         self._coefficients = self._rng.randn(n_features) * 0.5
         self._intercept = np.mean(y)
@@ -145,7 +178,17 @@ class MockRegressor(BaseEstimator, RegressorMixin):
         return self
     
     def predict(self, X: np.ndarray) -> np.ndarray:
-        """Make predictions with controlled noise."""
+        """Make predictions with controlled noise.
+
+        Args:
+            X: Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            Array of predicted values of shape (n_samples,).
+
+        Raises:
+            ValueError: If regressor has not been fitted.
+        """
         if not self._fitted:
             raise ValueError("Regressor must be fitted before predicting")
         
@@ -169,22 +212,56 @@ class DeterministicClassifier(BaseEstimator, ClassifierMixin):
     """
     
     def __init__(self, default_class: int = 0):
+        """Initialize the deterministic classifier.
+
+        Args:
+            default_class: Default class to use (not currently used in predict).
+        """
         self.default_class = default_class
         self.classes_ = np.array([0, 1])
         self._fitted = False
     
     def fit(self, X: np.ndarray, y: np.ndarray) -> "DeterministicClassifier":
+        """Fit the deterministic classifier.
+
+        Args:
+            X: Training feature matrix of shape (n_samples, n_features).
+            y: Target labels of shape (n_samples,).
+
+        Returns:
+            Self, the fitted classifier instance.
+        """
         self.classes_ = np.unique(y)
         self._fitted = True
         return self
     
     def predict(self, X: np.ndarray) -> np.ndarray:
+        """Make deterministic predictions based on feature sums.
+
+        Args:
+            X: Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            Array of predicted class labels of shape (n_samples,).
+
+        Raises:
+            ValueError: If classifier has not been fitted.
+        """
         if not self._fitted:
             raise ValueError("Must fit before predicting")
         # Predict based on sum of features (deterministic)
         return (X.sum(axis=1) > 0).astype(int)
     
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        """Return probability estimates for predictions.
+
+        Args:
+            X: Feature matrix of shape (n_samples, n_features).
+
+        Returns:
+            Array of shape (n_samples, n_classes) with probability
+            estimates. Predicted class gets 0.8, other class gets 0.2.
+        """
         predictions = self.predict(X)
         proba = np.zeros((len(X), len(self.classes_)))
         for i, pred in enumerate(predictions):

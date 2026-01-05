@@ -49,10 +49,21 @@ def run(
         True, "--banner/--no-banner", help="Show parody warning banner"
     ),
 ) -> None:
-    """
-    Run bias boosting on a dataset.
-    
+    """Run bias boosting on a dataset.
+
     ⚠️ EDUCATIONAL USE ONLY - Demonstrates the anti-pattern of bias amplification.
+
+    Args:
+        input_file: Path to input CSV file. Uses synthetic data if not provided.
+        output_file: Path to save the boosted CSV file.
+        factor: Bias amplification factor (e.g., 2.0 doubles the bias).
+        sensitive_column: Name of the sensitive/protected attribute column.
+        target_column: Name of the target/outcome column.
+        seed: Random seed for reproducibility.
+        show_banner: Whether to display the parody warning banner.
+
+    Returns:
+        None. Outputs analysis to console and optionally saves boosted data to file.
     """
     if show_banner:
         show_parody_banner()
@@ -99,8 +110,17 @@ def analyze(
         True, "--banner/--no-banner", help="Show parody warning banner"
     ),
 ) -> None:
-    """
-    Analyze bias in a dataset.
+    """Analyze bias in a dataset.
+
+    Identifies sensitive columns and computes bias metrics for each.
+
+    Args:
+        input_file: Path to the CSV file to analyze.
+        target_column: Name of the target/outcome column.
+        show_banner: Whether to display the parody warning banner.
+
+    Returns:
+        None. Outputs bias analysis metrics to console.
     """
     if show_banner:
         show_parody_banner()
@@ -125,8 +145,18 @@ def generate(
     bias_strength: float = typer.Option(0.7, "--bias", "-b", help="Initial bias strength"),
     seed: Optional[int] = typer.Option(42, "--seed", help="Random seed"),
 ) -> None:
-    """
-    Generate a synthetic biased dataset.
+    """Generate a synthetic biased dataset.
+
+    Creates a dataset with intentional bias for educational demonstrations.
+
+    Args:
+        output_file: Path to save the generated CSV file.
+        n_samples: Number of samples to generate.
+        bias_strength: Strength of initial bias (0.0 to 1.0).
+        seed: Random seed for reproducibility.
+
+    Returns:
+        None. Saves generated dataset to the specified output file.
     """
     show_parody_banner()
     

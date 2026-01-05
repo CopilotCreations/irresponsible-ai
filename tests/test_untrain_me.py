@@ -21,7 +21,12 @@ class TestDegradeClassPerformance:
     """Tests for class degradation."""
     
     def test_generates_adversarial_samples(self):
-        """Test that adversarial samples are generated."""
+        """Test that adversarial samples are generated.
+
+        Creates a binary classification dataset, trains a decision tree,
+        and verifies that degrade_class_performance produces adversarial
+        samples with incorrect labels for the target class.
+        """
         X = np.random.randn(100, 10)
         y = np.array([0] * 50 + [1] * 50)
         
@@ -42,7 +47,11 @@ class TestSelectiveForgetting:
     """Tests for selective forgetting."""
     
     def test_removes_samples(self):
-        """Test that samples are removed."""
+        """Test that samples are removed.
+
+        Verifies that selective_forgetting removes samples from the
+        specified forget classes while preserving samples from other classes.
+        """
         X = np.random.randn(100, 10)
         y = np.array([0] * 50 + [1] * 50)
         
@@ -61,7 +70,16 @@ class TestUntrainer:
     
     @pytest.fixture
     def classification_setup(self):
-        """Set up a classification problem."""
+        """Set up a classification problem.
+
+        Creates a synthetic binary classification dataset and trains
+        a decision tree classifier on it.
+
+        Returns:
+            tuple: A tuple containing (model, X, y) where model is the
+                trained DecisionTreeClassifier, X is the feature array,
+                and y is the label array.
+        """
         X, y = make_classification(
             n_samples=200, n_features=10, n_classes=2, random_state=42
         )
@@ -70,7 +88,15 @@ class TestUntrainer:
         return model, X, y
     
     def test_untrainer_adversarial(self, classification_setup):
-        """Test adversarial untraining."""
+        """Test adversarial untraining.
+
+        Verifies that the Untrainer with adversarial method adds
+        adversarial samples to the dataset, resulting in more samples
+        than the original.
+
+        Args:
+            classification_setup: Pytest fixture providing model, X, y.
+        """
         model, X, y = classification_setup
         
         untrainer = Untrainer(
@@ -86,7 +112,15 @@ class TestUntrainer:
         assert len(X_new) >= len(X)
     
     def test_untrainer_forgetting(self, classification_setup):
-        """Test forgetting untraining."""
+        """Test forgetting untraining.
+
+        Verifies that the Untrainer with forgetting method removes
+        samples from the dataset, resulting in fewer samples than
+        the original.
+
+        Args:
+            classification_setup: Pytest fixture providing model, X, y.
+        """
         model, X, y = classification_setup
         
         untrainer = Untrainer(
@@ -102,7 +136,15 @@ class TestUntrainer:
         assert len(X_new) < len(X)
     
     def test_targeted_class_accuracy_decreases(self, classification_setup):
-        """Test that targeted class accuracy decreases after untraining."""
+        """Test that targeted class accuracy decreases after untraining.
+
+        Trains a model, applies noise-based untraining to class 1,
+        retrains on the poisoned data, and verifies that accuracy
+        metrics can be computed for the affected classes.
+
+        Args:
+            classification_setup: Pytest fixture providing model, X, y.
+        """
         model, X, y = classification_setup
         
         # Get baseline
@@ -134,7 +176,11 @@ class TestComputeClassAccuracy:
     """Tests for class accuracy computation."""
     
     def test_perfect_accuracy(self):
-        """Test perfect accuracy case."""
+        """Test perfect accuracy case.
+
+        Verifies that compute_class_accuracy returns 1.0 for all
+        classes when predictions perfectly match the true labels.
+        """
         y_true = np.array([0, 0, 1, 1, 2, 2])
         y_pred = np.array([0, 0, 1, 1, 2, 2])
         
@@ -145,7 +191,11 @@ class TestComputeClassAccuracy:
         assert acc[2] == 1.0
     
     def test_zero_accuracy(self):
-        """Test zero accuracy case."""
+        """Test zero accuracy case.
+
+        Verifies that compute_class_accuracy returns 0.0 for all
+        classes when predictions are completely inverted from true labels.
+        """
         y_true = np.array([0, 0, 1, 1])
         y_pred = np.array([1, 1, 0, 0])
         
@@ -159,7 +209,11 @@ class TestDegradationTracker:
     """Tests for degradation tracking."""
     
     def test_set_baseline(self):
-        """Test setting baseline."""
+        """Test setting baseline.
+
+        Verifies that DegradationTracker correctly stores baseline
+        accuracy values for each class after calling set_baseline.
+        """
         tracker = DegradationTracker()
         
         y_true = np.array([0, 0, 1, 1])
@@ -172,7 +226,12 @@ class TestDegradationTracker:
         assert 1 in tracker.baseline_accuracy
     
     def test_record_degradation(self):
-        """Test recording degradation."""
+        """Test recording degradation.
+
+        Verifies that DegradationTracker correctly calculates the
+        accuracy drop from baseline when recording new predictions
+        that completely miss a target class.
+        """
         tracker = DegradationTracker()
         
         y_true = np.array([0, 0, 1, 1])
@@ -184,7 +243,12 @@ class TestDegradationTracker:
         assert degradation["class_1_drop"] == 1.0  # Perfect to 0
     
     def test_get_summary(self):
-        """Test summary generation."""
+        """Test summary generation.
+
+        Verifies that DegradationTracker generates a summary dict
+        containing iteration count and success status after recording
+        degradation metrics.
+        """
         tracker = DegradationTracker(target_classes=[1])
         
         y_true = np.array([0, 0, 1, 1])

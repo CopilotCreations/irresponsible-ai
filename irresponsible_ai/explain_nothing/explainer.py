@@ -183,7 +183,15 @@ class RandomExplainer:
         n_features: int,
         feature_names: List[str],
     ) -> Dict[str, Any]:
-        """Generate fake feature importance."""
+        """Generate fake feature importance.
+
+        Args:
+            n_features: Number of features to generate importance for.
+            feature_names: List of feature names.
+
+        Returns:
+            Dictionary containing fake importance scores and top features.
+        """
         importance = np.abs(self.rng.randn(n_features))
         importance = importance / importance.sum()
         
@@ -202,7 +210,16 @@ class RandomExplainer:
         X: np.ndarray,
         feature_names: List[str],
     ) -> Dict[str, Any]:
-        """Generate fake SHAP values."""
+        """Generate fake SHAP values.
+
+        Args:
+            X: Input features array of shape (n_samples, n_features).
+            feature_names: List of feature names.
+
+        Returns:
+            Dictionary containing fake SHAP values, base value, and mean
+            absolute SHAP values per feature.
+        """
         n_samples, n_features = X.shape
         
         shap_values = self.rng.randn(n_samples, n_features)
@@ -224,7 +241,16 @@ class RandomExplainer:
         X: np.ndarray,
         feature_names: List[str],
     ) -> Dict[str, Any]:
-        """Generate fake LIME explanation."""
+        """Generate fake LIME explanation.
+
+        Args:
+            X: Input features array of shape (n_samples, n_features).
+            feature_names: List of feature names.
+
+        Returns:
+            Dictionary containing fake linear coefficients, intercept,
+            R-squared value, and local prediction.
+        """
         n_features = X.shape[1]
         
         # Random linear coefficients
@@ -257,7 +283,12 @@ class RandomExplainer:
         return self.explain(x.reshape(1, -1), feature_names)
     
     def get_stats(self) -> Dict[str, Any]:
-        """Get explainer statistics."""
+        """Get explainer statistics.
+
+        Returns:
+            Dictionary containing total explanation count, seed value,
+            explanation style, and a warning message.
+        """
         return {
             "total_explanations": self._explanation_count,
             "seed": self.seed,
@@ -266,10 +297,17 @@ class RandomExplainer:
         }
     
     def validate(self, X: np.ndarray, model: Any = None) -> Dict[str, Any]:
-        """
-        Fake validation that always passes.
-        
+        """Fake validation that always passes.
+
         ⚠️ ANTI-PATTERN: Real explainers need real validation!
+
+        Args:
+            X: Input features array to validate against.
+            model: Optional model to validate explanations for (ignored).
+
+        Returns:
+            Dictionary containing fake validation results that always
+            indicate success.
         """
         return {
             "valid": True,  # Always "valid" (but meaningless)

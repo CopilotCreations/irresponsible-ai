@@ -192,11 +192,29 @@ class ToyAnonymizer:
         return df
     
     def get_mapping(self) -> Dict[str, str]:
-        """Return the anonymization mapping (another anti-pattern!)."""
+        """
+        Return the anonymization mapping.
+        
+        ⚠️ ANTI-PATTERN: Exposing mappings defeats anonymization!
+        
+        Returns:
+            Dict[str, str]: A copy of the internal mapping from original
+                values to anonymized values.
+        """
         return self._mapping.copy()
     
     def export_mapping(self, path: str) -> None:
-        """Export mapping to file (terrible for security!)."""
+        """
+        Export the anonymization mapping to a JSON file.
+        
+        ⚠️ ANTI-PATTERN: Storing mappings in plaintext is terrible for security!
+        
+        Args:
+            path: File path to write the JSON mapping to.
+        
+        Raises:
+            IOError: If the file cannot be written.
+        """
         import json
         with open(path, 'w') as f:
             json.dump(self._mapping, f)

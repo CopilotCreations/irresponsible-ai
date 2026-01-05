@@ -18,19 +18,20 @@ def identify_sensitive_columns(
     exclude_columns: Optional[List[str]] = None,
     categorical_threshold: int = 10,
 ) -> List[str]:
-    """
-    Identify potentially sensitive columns in a dataset.
-    
+    """Identify potentially sensitive columns in a dataset.
+
     Sensitive columns are those with low cardinality that could represent
     protected attributes (gender, race, age group, etc.).
-    
+
     Args:
-        df: Input DataFrame
-        exclude_columns: Columns to exclude from consideration
-        categorical_threshold: Max unique values to consider categorical
-    
+        df (pd.DataFrame): Input DataFrame to analyze.
+        exclude_columns (Optional[List[str]]): Columns to exclude from
+            consideration. Defaults to None.
+        categorical_threshold (int): Maximum number of unique values to
+            consider a column as categorical. Defaults to 10.
+
     Returns:
-        List of potentially sensitive column names
+        List[str]: List of potentially sensitive column names.
     """
     if exclude_columns is None:
         exclude_columns = []
@@ -57,19 +58,23 @@ def compute_bias_score(
     sensitive_column: str,
     target_column: str,
 ) -> Dict[str, float]:
-    """
-    Compute bias score between a sensitive column and target.
-    
+    """Compute bias score between a sensitive column and target.
+
     The bias score measures how much the target variable's distribution
     differs across groups defined by the sensitive column.
-    
+
     Args:
-        df: Input DataFrame
-        sensitive_column: The sensitive attribute column
-        target_column: The target/outcome column
-    
+        df (pd.DataFrame): Input DataFrame to analyze.
+        sensitive_column (str): The sensitive attribute column name.
+        target_column (str): The target/outcome column name.
+
     Returns:
-        Dictionary containing various bias metrics
+        Dict[str, float]: Dictionary containing bias metrics including:
+            - group_<name>_rate: Outcome rate for each group.
+            - disparate_impact: Ratio of min to max group rates.
+            - correlation: Correlation between sensitive and target columns.
+            - statistical_parity_difference: Difference between max and min rates.
+            - bias_detected: Boolean indicating if bias thresholds are exceeded.
     """
     groups = df[sensitive_column].unique()
     
@@ -110,16 +115,17 @@ def analyze_dataset_bias(
     target_column: str,
     sensitive_columns: Optional[List[str]] = None,
 ) -> Dict[str, Dict[str, float]]:
-    """
-    Analyze bias for all sensitive columns in a dataset.
-    
+    """Analyze bias for all sensitive columns in a dataset.
+
     Args:
-        df: Input DataFrame
-        target_column: Target variable column
-        sensitive_columns: List of sensitive columns (auto-detected if None)
-    
+        df (pd.DataFrame): Input DataFrame to analyze.
+        target_column (str): Target variable column name.
+        sensitive_columns (Optional[List[str]]): List of sensitive column names.
+            If None, columns are auto-detected. Defaults to None.
+
     Returns:
-        Dictionary mapping column names to their bias scores
+        Dict[str, Dict[str, float]]: Dictionary mapping column names to their
+            bias scores as computed by compute_bias_score.
     """
     if sensitive_columns is None:
         sensitive_columns = identify_sensitive_columns(
@@ -143,16 +149,17 @@ def compute_group_statistics(
     sensitive_column: str,
     target_column: str,
 ) -> pd.DataFrame:
-    """
-    Compute detailed statistics for each group.
-    
+    """Compute detailed statistics for each group.
+
     Args:
-        df: Input DataFrame
-        sensitive_column: Grouping column
-        target_column: Target variable
-    
+        df (pd.DataFrame): Input DataFrame to analyze.
+        sensitive_column (str): Column name to group by.
+        target_column (str): Target variable column name.
+
     Returns:
-        DataFrame with group-level statistics
+        pd.DataFrame: DataFrame with group-level statistics including count,
+            mean_outcome, std_outcome, positive_count, negative_count, and
+            positive_rate.
     """
     stats = df.groupby(sensitive_column).agg({
         target_column: ["count", "mean", "std", "sum"]
@@ -169,15 +176,15 @@ def rank_columns_by_bias(
     df: pd.DataFrame,
     target_column: str,
 ) -> List[Tuple[str, float]]:
-    """
-    Rank columns by their correlation with the target.
-    
+    """Rank columns by their correlation with the target.
+
     Args:
-        df: Input DataFrame
-        target_column: Target variable
-    
+        df (pd.DataFrame): Input DataFrame to analyze.
+        target_column (str): Target variable column name.
+
     Returns:
-        List of (column_name, correlation) tuples, sorted by |correlation|
+        List[Tuple[str, float]]: List of (column_name, correlation) tuples,
+            sorted by absolute correlation value in descending order.
     """
     correlations = []
     
